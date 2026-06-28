@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Employee Service Desk — NAMCODEX</title>
+<style>
+  /* ── TOKENS ────────────────────────────────────────────── */
+  :root {
+    --black:   #111827;
+    --white:   #FFFFFF;
+    --gold:    #C9A227;
+    --gold-lt: #E8CC6A;
+    --gold-dk: #9E7D1A;
+    --gray-50: #F9FAFB;
+    --gray-100:#F3F4F6;
+    --gray-200:#E5E7EB;
+    --gray-400:#9CA3AF;
+    --gray-600:#4B5563;
+    --gray-800:#1F2937;
+
+    --bg:         var(--white);
+    --bg-card:    var(--white);
+    --bg-nav:     rgba(255,255,255,0.85);
+    --border:     var(--gray-200);
+    --text-pri:   var(--black);
+    --text-sec:   var(--gray-600);
+    --text-mute:  var(--gray-400);
+    --shadow-sm:  0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+    --shadow-md:  0 4px 16px rgba(0,0,0,.08), 0 1px 4px rgba(0,0,0,.04);
+    --shadow-lg:  0 12px 32px rgba(0,0,0,.1),  0 4px 12px rgba(0,0,0,.06);
+    --radius:     12px;
+    --radius-lg:  18px;
+    --radius-xl:  24px;
+    --font:       'Segoe UI', Inter, -apple-system, sans-serif;
+    --transition: 200ms cubic-bezier(.4,0,.2,1);
+  }
+
+  [data-theme="dark"] {
+    --bg:        #0F1117;
+    --bg-card:   #1A1D27;
+    --bg-nav:    rgba(15,17,23,0.9);
+    --border:    #2D3245;
+    --text-pri:  #F9FAFB;
+    --text-sec:  #9CA3AF;
+    --text-mute: #6B7280;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.4);
+    --shadow-md: 0 4px 16px rgba(0,0,0,.4);
+    --shadow-lg: 0 12px 32px rgba(0,0,0,.5);
+  }
+
+  /* ── RESET ─────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text-pri);
+    line-height: 1.6;
+    transition: background var(--transition), color var(--transition);
+  }
+  a { text-decoration: none; color: inherit; }
+  img { max-width: 100%; display: block; }
+
+  /* ── NAV ────────────────────────────────────────────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg-nav);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .nav-logo {
+    width: 36px; height: 36px;
+    background: var(--black);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  [data-theme="dark"] .nav-logo { background: var(--gold); }
+  .nav-logo::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(201,162,39,.4) 0%, transparent 60%);
+  }
+  .nav-logo svg { width: 20px; height: 20px; fill: var(--gold); }
+  [data-theme="dark"] .nav-logo svg { fill: var(--black); }
+  .nav-brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+  .nav-name { font-size: 14px; font-weight: 700; letter-spacing: -.2px; }
+  .nav-sub  { font-size: 10px; color: var(--gold); font-weight: 600; letter-spacing: .5px; text-transform: uppercase; }
+  .nav-links { display: flex; align-items: center; gap: 4px; }
+  .nav-link {
+    padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 500;
+    color: var(--text-sec); cursor: pointer; transition: all var(--transition);
+    border: none; background: none;
+  }
+  .nav-link:hover { background: var(--gray-100); color: var(--text-pri); }
+  [data-theme="dark"] .nav-link:hover { background: #2D3245; }
+  .nav-actions { display: flex; align-items: center; gap: 10px; }
+  .theme-toggle {
+    width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg-card); cursor: pointer; display: flex; align-items: center;
+    justify-content: center; transition: all var(--transition);
+  }
+  .theme-toggle:hover { border-color: var(--gold); }
+  .theme-toggle svg { width: 16px; height: 16px; fill: var(--text-sec); }
+  .btn-nav-primary {
+    padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    background: var(--black); color: var(--white); border: none; cursor: pointer;
+    transition: all var(--transition);
+  }
+  [data-theme="dark"] .btn-nav-primary { background: var(--gold); color: var(--black); }
+  .btn-nav-primary:hover { background: var(--gold); color: var(--black); transform: translateY(-1px); }
+  [data-theme="dark"] .btn-nav-primary:hover { background: var(--gold-lt); }
+
+  /* ── HERO ───────────────────────────────────────────────── */
+  .hero {
+    min-height: 100vh;
+    padding: 120px 40px 80px;
+    display: flex; align-items: center;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-grid {
+    position: absolute; inset: 0; opacity: .035;
+    background-image:
+      linear-gradient(var(--gray-400) 1px, transparent 1px),
+      linear-gradient(90deg, var(--gray-400) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  [data-theme="dark"] .hero-grid { opacity: .06; }
+  .hero-glow {
+    position: absolute; top: -200px; right: -200px;
+    width: 700px; height: 700px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,162,39,.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-inner {
+    max-width: 1200px; margin: 0 auto; width: 100%;
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px 5px 8px;
+    background: rgba(201,162,39,.1); border: 1px solid rgba(201,162,39,.25);
+    border-radius: 40px; margin-bottom: 24px;
+  }
+  .hero-badge-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--gold); animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .6; transform: scale(1.3); }
+  }
+  .hero-badge span { font-size: 11px; font-weight: 600; color: var(--gold); letter-spacing: .5px; text-transform: uppercase; }
+  .hero-title {
+    font-size: clamp(36px, 5vw, 58px);
+    font-weight: 800; letter-spacing: -1.5px; line-height: 1.08;
+    margin-bottom: 20px;
+  }
+  .hero-title .accent { color: var(--gold); }
+  .hero-desc {
+    font-size: 17px; color: var(--text-sec); line-height: 1.7;
+    margin-bottom: 36px; max-width: 480px;
+  }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 48px; }
+  .btn-primary {
+    padding: 13px 24px; border-radius: 10px; font-size: 14px; font-weight: 600;
+    background: var(--black); color: var(--white); border: 2px solid var(--black);
+    cursor: pointer; transition: all var(--transition); display: inline-flex;
+    align-items: center; gap: 8px; white-space: nowrap;
+  }
+  [data-theme="dark"] .btn-primary { background: var(--gold); color: var(--black); border-color: var(--gold); }
+  .btn-primary:hover { background: var(--gold); color: var(--black); border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(201,162,39,.25); }
+  .btn-secondary {
+    padding: 13px 24px; border-radius: 10px; font-size: 14px; font-weight: 600;
+    background: transparent; color: var(--text-pri); border: 2px solid var(--border);
+    cursor: pointer; transition: all var(--transition); display: inline-flex;
+    align-items: center; gap: 8px; white-space: nowrap;
+  }
+  .btn-secondary:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+  .btn-ghost {
+    padding: 11px 20px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    background: var(--gray-100); color: var(--text-pri); border: 1px solid var(--border);
+    cursor: pointer; transition: all var(--transition); display: inline-flex;
+    align-items: center; gap: 7px;
+  }
+  [data-theme="dark"] .btn-ghost { background: #2D3245; border-color: #3D4260; }
+  .btn-ghost:hover { background: var(--gold); color: var(--black); border-color: var(--gold); transform: translateY(-1px); }
+  .hero-stats { display: flex; gap: 32px; }
+  .stat { display: flex; flex-direction: column; }
+  .stat-num { font-size: 28px; font-weight: 800; color: var(--gold); letter-spacing: -1px; }
+  .stat-label { font-size: 12px; color: var(--text-mute); font-weight: 500; letter-spacing: .3px; }
+
+  /* Hero Visual */
+  .hero-visual {
+    position: relative;
+  }
+  .hero-card-main {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+  .hero-card-topbar {
+    background: var(--black); padding: 16px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  [data-theme="dark"] .hero-card-topbar { background: #0A0C14; }
+  .topbar-brand { display: flex; align-items: center; gap: 8px; }
+  .topbar-brand-icon {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: var(--gold); display: flex; align-items: center; justify-content: center;
+  }
+  .topbar-brand-icon svg { width: 14px; height: 14px; fill: var(--black); }
+  .topbar-name { color: var(--white); font-size: 13px; font-weight: 700; }
+  .topbar-dots { display: flex; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #FF5F57; } .dot-y { background: #FFBD2E; } .dot-g { background: #28C840; }
+  .hero-card-body { padding: 20px; }
+  .search-bar {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--gray-50); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 16px; margin-bottom: 16px;
+  }
+  [data-theme="dark"] .search-bar { background: #0F1117; border-color: #2D3245; }
+  .search-bar svg { width: 16px; height: 16px; fill: var(--text-mute); flex-shrink: 0; }
+  .search-bar span { font-size: 13px; color: var(--text-mute); }
+  .search-bar .kbd {
+    margin-left: auto; background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 4px; padding: 2px 6px; font-size: 10px; color: var(--text-mute);
+    font-family: monospace;
+  }
+  .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+  .chip {
+    padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 600;
+    border: 1px solid var(--border); color: var(--text-sec); background: var(--bg-card);
+    cursor: pointer; transition: all var(--transition);
+  }
+  .chip:hover, .chip.active { background: var(--gold); color: var(--black); border-color: var(--gold); }
+  .mini-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mini-card {
+    background: var(--gray-50); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px;
+    display: flex; align-items: flex-start; gap: 10px;
+    transition: all var(--transition);
+  }
+  [data-theme="dark"] .mini-card { background: #0F1117; border-color: #2D3245; }
+  .mini-card:hover { border-color: var(--gold); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+  .mini-icon {
+    width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .mini-icon svg { width: 16px; height: 16px; }
+  .mini-card-title { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+  .mini-card-sub { font-size: 10px; color: var(--text-mute); }
+  .floating-notif {
+    position: absolute; bottom: -16px; left: -24px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 16px;
+    box-shadow: var(--shadow-md);
+    display: flex; align-items: center; gap: 10px;
+    min-width: 220px;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .notif-icon {
+    width: 32px; height: 32px; border-radius: 8px; background: rgba(40,200,64,.12);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .notif-icon svg { width: 16px; height: 16px; fill: #28C840; }
+  .notif-title { font-size: 12px; font-weight: 700; }
+  .notif-sub { font-size: 10px; color: var(--text-mute); }
+
+  /* ── SECTION WRAPPER ────────────────────────────────────── */
+  .section { padding: 96px 40px; }
+  .section-inner { max-width: 1200px; margin: 0 auto; }
+  .section-eyebrow {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 700; color: var(--gold);
+    letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px;
+  }
+  .section-eyebrow::before {
+    content: ''; display: block; width: 20px; height: 2px; background: var(--gold);
+  }
+  .section-title {
+    font-size: clamp(28px, 4vw, 44px); font-weight: 800;
+    letter-spacing: -1px; line-height: 1.15; margin-bottom: 16px;
+  }
+  .section-desc { font-size: 16px; color: var(--text-sec); max-width: 540px; line-height: 1.7; }
+  .section-header { margin-bottom: 56px; }
+
+  /* ── FEATURES GRID ──────────────────────────────────────── */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .feature-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    transition: all var(--transition);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .feature-card::after {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 3px; background: transparent; transition: background var(--transition);
+  }
+  .feature-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); border-color: var(--gold); }
+  .feature-card:hover::after { background: linear-gradient(90deg, var(--gold), var(--gold-lt)); }
+  .feature-icon-wrap {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px;
+  }
+  .feature-icon-wrap svg { width: 24px; height: 24px; }
+  .feature-title { font-size: 18px; font-weight: 700; margin-bottom: 10px; letter-spacing: -.3px; }
+  .feature-desc { font-size: 14px; color: var(--text-sec); line-height: 1.65; margin-bottom: 20px; }
+  .feature-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; }
+  .tag {
+    padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 600;
+    background: var(--gray-100); color: var(--text-sec);
+  }
+  [data-theme="dark"] .tag { background: #2D3245; }
+  .feature-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 700; color: var(--gold);
+    border: none; background: none; cursor: pointer; padding: 0;
+    transition: gap var(--transition);
+  }
+  .feature-link:hover { gap: 10px; }
+  .feature-link svg { width: 14px; height: 14px; fill: var(--gold); }
+
+  /* Feature card icon colors */
+  .ic-gold  { background: rgba(201,162,39,.12); }
+  .ic-blue  { background: rgba(59,130,246,.12); }
+  .ic-green { background: rgba(16,185,129,.12); }
+  .ic-purple{ background: rgba(139,92,246,.12); }
+  .ic-red   { background: rgba(239,68,68,.12); }
+  .ic-indigo{ background: rgba(99,102,241,.12); }
+  .ic-gold svg   { fill: var(--gold); }
+  .ic-blue svg   { fill: #3B82F6; }
+  .ic-green svg  { fill: #10B981; }
+  .ic-purple svg { fill: #8B5CF6; }
+  .ic-red svg    { fill: #EF4444; }
+  .ic-indigo svg { fill: #6366F1; }
+
+  /* ── TECH STACK ─────────────────────────────────────────── */
+  .tech-section { background: var(--gray-50); }
+  [data-theme="dark"] .tech-section { background: #0A0C14; }
+  .tech-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .tech-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px 20px;
+    display: flex; align-items: center; gap: 16px;
+    transition: all var(--transition);
+  }
+  .tech-card:hover { border-color: var(--gold); box-shadow: var(--shadow-sm); transform: translateY(-2px); }
+  .tech-logo {
+    width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .tech-name { font-size: 14px; font-weight: 700; }
+  .tech-role { font-size: 12px; color: var(--text-mute); margin-top: 2px; }
+
+  /* ── DASHBOARD PREVIEW ──────────────────────────────────── */
+  .dashboard-preview {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius-xl); box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+  .dash-topbar {
+    background: var(--black); padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  [data-theme="dark"] .dash-topbar { background: #0A0C14; }
+  .dash-title { color: var(--white); font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .dash-title svg { width: 16px; height: 16px; fill: var(--gold); }
+  .dash-badges { display: flex; gap: 8px; }
+  .badge {
+    padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 700;
+  }
+  .badge-gold { background: rgba(201,162,39,.2); color: var(--gold); }
+  .badge-green { background: rgba(40,200,64,.15); color: #28C840; }
+  .dash-body { padding: 24px; }
+  .dash-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  .kpi {
+    background: var(--gray-50); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+    transition: all var(--transition);
+  }
+  [data-theme="dark"] .kpi { background: #0F1117; border-color: #2D3245; }
+  .kpi:hover { border-color: var(--gold); transform: translateY(-1px); }
+  .kpi-label { font-size: 11px; color: var(--text-mute); font-weight: 600; letter-spacing: .3px; text-transform: uppercase; margin-bottom: 6px; }
+  .kpi-value { font-size: 28px; font-weight: 800; color: var(--text-pri); letter-spacing: -1px; line-height: 1; }
+  .kpi-delta {
+    font-size: 11px; font-weight: 700; margin-top: 4px;
+    display: inline-flex; align-items: center; gap: 3px;
+  }
+  .delta-up { color: #10B981; } .delta-down { color: #EF4444; } .delta-neu { color: var(--text-mute); }
+  .dash-lower { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+  .dash-panel {
+    background: var(--gray-50); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+  }
+  [data-theme="dark"] .dash-panel { background: #0F1117; border-color: #2D3245; }
+  .dash-panel-title { font-size: 12px; font-weight: 700; color: var(--text-sec); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 14px; }
+  .ticket-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+  }
+  .ticket-row:last-child { border-bottom: none; }
+  .ticket-status {
+    width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+  }
+  .st-open { background: #F59E0B; }
+  .st-prog { background: #3B82F6; }
+  .st-done { background: #10B981; }
+  .ticket-id { font-size: 10px; font-family: monospace; color: var(--text-mute); width: 48px; flex-shrink: 0; }
+  .ticket-title { font-size: 12px; font-weight: 600; flex: 1; }
+  .ticket-dept { font-size: 10px; color: var(--text-mute); }
+  .faq-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+  }
+  .faq-row:last-child { border-bottom: none; }
+  .faq-q { font-size: 11px; font-weight: 600; flex: 1; line-height: 1.4; }
+  .faq-views { font-size: 10px; color: var(--gold); font-weight: 700; margin-left: 8px; white-space: nowrap; }
+
+  /* ── ROADMAP ────────────────────────────────────────────── */
+  .roadmap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .roadmap-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 28px;
+    transition: all var(--transition);
+  }
+  .roadmap-card:hover { border-color: var(--gold); box-shadow: var(--shadow-md); }
+  .roadmap-phase {
+    font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 6px;
+  }
+  .roadmap-title { font-size: 18px; font-weight: 700; margin-bottom: 14px; letter-spacing: -.3px; }
+  .roadmap-items { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .roadmap-item {
+    display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-sec);
+  }
+  .roadmap-item::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--border); flex-shrink: 0;
+  }
+  .roadmap-card.active .roadmap-item::before { background: var(--gold); }
+
+  /* ── WHY SECTION ────────────────────────────────────────── */
+  .why-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .why-card {
+    display: flex; align-items: flex-start; gap: 16px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px;
+    transition: all var(--transition);
+  }
+  .why-card:hover { border-color: var(--gold); box-shadow: var(--shadow-sm); }
+  .why-icon {
+    width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(201,162,39,.1);
+  }
+  .why-icon svg { width: 20px; height: 20px; fill: var(--gold); }
+  .why-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .why-desc { font-size: 13px; color: var(--text-sec); line-height: 1.6; }
+
+  /* ── CTA SECTION ────────────────────────────────────────── */
+  .cta-section {
+    background: var(--black); padding: 96px 40px;
+    position: relative; overflow: hidden;
+  }
+  .cta-glow {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 600px; height: 400px;
+    background: radial-gradient(ellipse, rgba(201,162,39,.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cta-inner { max-width: 700px; margin: 0 auto; text-align: center; position: relative; z-index: 1; }
+  .cta-eyebrow { font-size: 11px; font-weight: 700; color: var(--gold); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px; }
+  .cta-title { font-size: clamp(32px, 5vw, 52px); font-weight: 800; color: var(--white); letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 16px; }
+  .cta-desc { font-size: 16px; color: rgba(255,255,255,.55); line-height: 1.7; margin-bottom: 40px; }
+  .cta-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .btn-cta-primary {
+    padding: 15px 32px; border-radius: 10px; font-size: 15px; font-weight: 700;
+    background: var(--gold); color: var(--black); border: 2px solid var(--gold);
+    cursor: pointer; transition: all var(--transition);
+  }
+  .btn-cta-primary:hover { background: var(--gold-lt); border-color: var(--gold-lt); transform: translateY(-2px); box-shadow: 0 12px 28px rgba(201,162,39,.3); }
+  .btn-cta-ghost {
+    padding: 15px 32px; border-radius: 10px; font-size: 15px; font-weight: 700;
+    background: transparent; color: var(--white); border: 2px solid rgba(255,255,255,.2);
+    cursor: pointer; transition: all var(--transition);
+  }
+  .btn-cta-ghost:hover { border-color: rgba(255,255,255,.5); transform: translateY(-2px); }
+
+  /* ── FOOTER ─────────────────────────────────────────────── */
+  footer {
+    background: var(--black); border-top: 1px solid #1F2937;
+    padding: 48px 40px 32px;
+  }
+  .footer-inner { max-width: 1200px; margin: 0 auto; }
+  .footer-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; }
+  .footer-brand { max-width: 280px; }
+  .footer-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .footer-logo-icon {
+    width: 36px; height: 36px; background: var(--gold); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .footer-logo-icon svg { width: 20px; height: 20px; fill: var(--black); }
+  .footer-logo-text { color: var(--white); font-size: 16px; font-weight: 800; }
+  .footer-tagline { font-size: 13px; color: rgba(255,255,255,.4); line-height: 1.6; }
+  .footer-links-grid { display: flex; gap: 64px; }
+  .footer-links-col h4 { color: rgba(255,255,255,.6); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px; }
+  .footer-links-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-links-col li a { color: rgba(255,255,255,.45); font-size: 13px; transition: color var(--transition); }
+  .footer-links-col li a:hover { color: var(--gold); }
+  .footer-bottom { border-top: 1px solid #1F2937; padding-top: 24px; display: flex; justify-content: space-between; align-items: center; }
+  .footer-copy { font-size: 12px; color: rgba(255,255,255,.3); }
+  .footer-credit { text-align: right; }
+  .footer-credit p { font-size: 11px; color: rgba(255,255,255,.25); line-height: 1.6; }
+  .footer-credit strong { color: var(--gold); }
+  .footer-divider { width: 1px; height: 12px; background: rgba(255,255,255,.15); display: inline-block; margin: 0 6px; }
+
+  /* ── DIVIDER ────────────────────────────────────────────── */
+  .divider {
+    height: 1px; background: var(--border);
+    max-width: 1200px; margin: 0 auto;
+  }
+
+  /* ── RESPONSIVE ─────────────────────────────────────────── */
+  @media (max-width: 1024px) {
+    .hero-inner { grid-template-columns: 1fr; gap: 48px; }
+    .hero-visual { display: none; }
+    .features-grid { grid-template-columns: 1fr 1fr; }
+    .tech-grid { grid-template-columns: repeat(2, 1fr); }
+    .dash-kpis { grid-template-columns: repeat(2, 1fr); }
+    .dash-lower { grid-template-columns: 1fr; }
+    .footer-top { flex-direction: column; gap: 40px; }
+    .footer-links-grid { gap: 32px; flex-wrap: wrap; }
+  }
+  @media (max-width: 768px) {
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+    .section { padding: 64px 20px; }
+    .hero { padding: 100px 20px 64px; }
+    .features-grid { grid-template-columns: 1fr; }
+    .tech-grid { grid-template-columns: 1fr 1fr; }
+    .roadmap-grid { grid-template-columns: 1fr; }
+    .why-grid { grid-template-columns: 1fr; }
+    .cta-section { padding: 64px 20px; }
+    footer { padding: 40px 20px 24px; }
+    .footer-links-grid { flex-direction: column; gap: 24px; }
+    .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+    .footer-credit { text-align: center; }
+    .hero-stats { gap: 20px; }
+    .hero-actions { flex-direction: column; }
+    .hero-actions .btn-primary, .hero-actions .btn-secondary, .hero-actions .btn-ghost { width: 100%; justify-content: center; }
+    .dash-kpis { grid-template-columns: 1fr 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── NAV ─────────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">
+      <svg viewBox="0 0 20 20"><path d="M10 2L3 7v10h5v-6h4v6h5V7L10 2z"/></svg>
+    </div>
+    <div class="nav-brand-text">
+      <span class="nav-name">AI Service Desk</span>
+      <span class="nav-sub">NAMCODEX</span>
+    </div>
+  </div>
+  <div class="nav-links">
+    <button class="nav-link" onclick="scrollTo('features')">Features</button>
+    <button class="nav-link" onclick="scrollTo('dashboard')">Dashboard</button>
+    <button class="nav-link" onclick="scrollTo('tech')">Technology</button>
+    <button class="nav-link" onclick="scrollTo('roadmap')">Roadmap</button>
+  </div>
+  <div class="nav-actions">
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark mode">
+      <svg id="theme-icon" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/></svg>
+    </button>
+    <button class="btn-nav-primary" onclick="scrollTo('cta')">Get Started</button>
+  </div>
+</nav>
+
+<!-- ── HERO ────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <div class="hero-badge-dot"></div>
+        <span>Now Live — Internal Platform</span>
+      </div>
+      <h1 class="hero-title">
+        One Search.<br>One Chat.<br><span class="accent">One Workplace.</span>
+      </h1>
+      <p class="hero-desc">
+        An intelligent employee self-service platform that centralises HR policies, IT knowledge, SOPs, and support requests into one enterprise-grade system.
+      </p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="scrollTo('features')">
+          <svg viewBox="0 0 20 20" style="width:16px;height:16px;fill:currentColor"><path d="M11 3a1 1 0 100 2h2.586l-6.293 6.293a1 1 0 101.414 1.414L15 6.414V9a1 1 0 102 0V4a1 1 0 00-1-1h-5z"/><path d="M5 5a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2v-3a1 1 0 10-2 0v3H5V7h3a1 1 0 000-2H5z"/></svg>
+          Explore Features
+        </button>
+        <button class="btn-secondary" onclick="scrollTo('dashboard')">
+          <svg viewBox="0 0 20 20" style="width:16px;height:16px;fill:currentColor"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+          View Dashboard
+        </button>
+        <button class="btn-ghost">
+          <svg viewBox="0 0 20 20" style="width:14px;height:14px;fill:currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+          Ask HR
+        </button>
+        <button class="btn-ghost">
+          <svg viewBox="0 0 20 20" style="width:14px;height:14px;fill:currentColor"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
+          Ask IT
+        </button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <span class="stat-num">80%</span>
+          <span class="stat-label">Fewer Repeat Queries</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">4×</span>
+          <span class="stat-label">Faster Resolution</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">100%</span>
+          <span class="stat-label">No-Code / Low-Code</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-card-main">
+        <div class="hero-card-topbar">
+          <div class="topbar-brand">
+            <div class="topbar-brand-icon">
+              <svg viewBox="0 0 20 20"><path d="M10 2L3 7v10h5v-6h4v6h5V7L10 2z"/></svg>
+            </div>
+            <span class="topbar-name">AI Service Desk</span>
+          </div>
+          <div class="topbar-dots">
+            <div class="dot dot-r"></div>
+            <div class="dot dot-y"></div>
+            <div class="dot dot-g"></div>
+          </div>
+        </div>
+        <div class="hero-card-body">
+          <div class="search-bar">
+            <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+            <span>Search knowledge base...</span>
+            <kbd class="kbd">⌘K</kbd>
+          </div>
+          <div class="quick-chips">
+            <span class="chip active">HR Policies</span>
+            <span class="chip">Leave Request</span>
+            <span class="chip">Password Reset</span>
+            <span class="chip">VPN Access</span>
+            <span class="chip">Expense Claim</span>
+          </div>
+          <div class="mini-cards">
+            <div class="mini-card">
+              <div class="mini-icon ic-blue"><svg viewBox="0 0 20 20"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg></div>
+              <div>
+                <div class="mini-card-title">HR Assistant</div>
+                <div class="mini-card-sub">Leave, Benefits, Policies</div>
+              </div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-icon ic-gold"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg></div>
+              <div>
+                <div class="mini-card-title">IT Support</div>
+                <div class="mini-card-sub">M365, VPN, Devices</div>
+              </div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-icon ic-green"><svg viewBox="0 0 20 20"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg></div>
+              <div>
+                <div class="mini-card-title">Knowledge Base</div>
+                <div class="mini-card-sub">SOPs, FAQs, Guides</div>
+              </div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-icon ic-purple"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg></div>
+              <div>
+                <div class="mini-card-title">Smart Tickets</div>
+                <div class="mini-card-sub">Jira / Asana Auto-Create</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="floating-notif">
+        <div class="notif-icon">
+          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+        </div>
+        <div>
+          <div class="notif-title">Ticket Resolved</div>
+          <div class="notif-sub">VPN Issue — IT Team · Just now</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURES ─────────────────────────────────────────────── -->
+<section class="section" id="features">
+  <div class="section-inner">
+    <div class="section-header">
+      <div class="section-eyebrow">Core Modules</div>
+      <h2 class="section-title">Everything your workforce needs,<br>in one place.</h2>
+      <p class="section-desc">Five integrated modules cover every employee support need — from HR policy lookups to automated IT ticketing.</p>
+    </div>
+    <div class="features-grid">
+
+      <div class="feature-card">
+        <div class="feature-icon-wrap ic-blue">
+          <svg viewBox="0 0 20 20"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>
+        </div>
+        <h3 class="feature-title">HR Assistant</h3>
+        <p class="feature-desc">Instant answers for every HR question — leave policies, visa renewals, expense claims, and employee handbooks, available 24/7 without waiting for a reply.</p>
+        <div class="feature-tags">
+          <span class="tag">Leave Policy</span>
+          <span class="tag">Annual Leave</span>
+          <span class="tag">Visa Renewal</span>
+          <span class="tag">Expense Claims</span>
+          <span class="tag">Benefits</span>
+          <span class="tag">Company Policies</span>
+        </div>
+        <button class="feature-link">
+          Explore HR Resources
+          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        </button>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon-wrap ic-gold">
+          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
+        </div>
+        <h3 class="feature-title">IT Support Centre</h3>
+        <p class="feature-desc">Self-service guides for the most common IT issues — Microsoft 365, Outlook, Teams, VPN, password resets, printers, and device setup — all in one searchable hub.</p>
+        <div class="feature-tags">
+          <span class="tag">Microsoft 365</span>
+          <span class="tag">Outlook</span>
+          <span class="tag">Teams</span>
+          <span class="tag">VPN</span>
+          <span class="tag">Password Reset</span>
+          <span class="tag">Printers</span>
+        </div>
+        <button class="feature-link">
+          Open IT Guide
+          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        </button>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon-wrap ic-green">
+          <svg viewBox="0 0 20 20"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg>
+        </div>
+        <h3 class="feature-title">Knowledge Base</h3>
+        <p class="feature-desc">A centralised documentation hub powered by Notion. Every SOP, policy, FAQ, training guide, and onboarding document — searchable, organised, and always up to date.</p>
+        <div class="feature-tags">
+          <span class="tag">SOPs</span>
+          <span class="tag">Policies</span>
+          <span class="tag">FAQs</span>
+          <span class="tag">Training Guides</span>
+          <span class="tag">Onboarding</span>
+          <span class="tag">Notion-Powered</span>
+        </div>
+        <button class="feature-link">
+          Browse Knowledge Base
+          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        </button>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon-wrap ic-purple">
+          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg>
+        </div>
+        <h3 class="feature-title">Smart Ticketing</h3>
+        <p class="feature-desc">When the knowledge base doesn't have an answer, the system automatically creates a support request in Jira or Asana and sends an instant notification to the right team.</p>
+        <div class="feature-tags">
+          <span class="tag">Jira</span>
+          <span class="tag">Asana</span>
+          <span class="tag">Microsoft Lists</span>
+          <span class="tag">Auto-Create</span>
+          <span class="tag">Instant Alerts</span>
+        </div>
+        <button class="feature-link">
+          Create Ticket
+          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        </button>
+      </div>
+
+      <div class="feature-card" style="grid-column: span 2;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;">
+          <div>
+            <div class="feature-icon-wrap ic-indigo">
+              <svg viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+            </div>
+            <h3 class="feature-title">Manager Dashboard</h3>
+            <p class="feature-desc">A real-time operations overview giving managers full visibility into ticket volume, team workload, resolution performance, and the knowledge articles employees rely on most.</p>
+            <div class="feature-tags">
+              <span class="tag">Total Requests</span>
+              <span class="tag">Open Tickets</span>
+              <span class="tag">Resolution Time</span>
+              <span class="tag">Dept. Workload</span>
+              <span class="tag">Top Articles</span>
+            </div>
+            <button class="feature-link">
+              Access Dashboard
+              <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+            </button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="kpi" style="border-color:var(--border);">
+              <div class="kpi-label">Open Tickets</div>
+              <div class="kpi-value">24</div>
+              <div class="kpi-delta delta-down">↓ 12% this week</div>
+            </div>
+            <div class="kpi" style="border-color:var(--border);">
+              <div class="kpi-label">Resolved Today</div>
+              <div class="kpi-value">37</div>
+              <div class="kpi-delta delta-up">↑ 8% vs avg</div>
+            </div>
+            <div class="kpi" style="border-color:var(--border);">
+              <div class="kpi-label">Avg. Resolution</div>
+              <div class="kpi-value">2.4<span style="font-size:14px;font-weight:600;color:var(--text-mute)">h</span></div>
+              <div class="kpi-delta delta-up">↑ Faster than SLA</div>
+            </div>
+            <div class="kpi" style="border-color:var(--border);">
+              <div class="kpi-label">KB Articles</div>
+              <div class="kpi-value">148</div>
+              <div class="kpi-delta delta-neu">→ 6 added this month</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── DASHBOARD PREVIEW ─────────────────────────────────────── -->
+<section class="section" id="dashboard" style="background:var(--gray-50);">
+  <div class="section-inner" style="background:var(--gray-50);">
+    <div class="section-header">
+      <div class="section-eyebrow">Live View</div>
+      <h2 class="section-title">Your operations at a glance.</h2>
+      <p class="section-desc">The manager dashboard gives your team real-time insight into every request, ticket, and knowledge article — no spreadsheets required.</p>
+    </div>
+    <div class="dashboard-preview">
+      <div class="dash-topbar">
+        <div class="dash-title">
+          <svg viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+          Operations Dashboard · June 2025
+        </div>
+        <div class="dash-badges">
+          <span class="badge badge-gold">NAMCODEX Platform</span>
+          <span class="badge badge-green">● Live</span>
+        </div>
+      </div>
+      <div class="dash-body">
+        <div class="dash-kpis">
+          <div class="kpi">
+            <div class="kpi-label">Total Requests</div>
+            <div class="kpi-value">312</div>
+            <div class="kpi-delta delta-up">↑ 18% vs last month</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Open Tickets</div>
+            <div class="kpi-value">24</div>
+            <div class="kpi-delta delta-down">↓ 31% vs last week</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Completed Today</div>
+            <div class="kpi-value">37</div>
+            <div class="kpi-delta delta-up">↑ Above target</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Avg. Resolution</div>
+            <div class="kpi-value" style="font-size:22px;">2.4h</div>
+            <div class="kpi-delta delta-up">↑ SLA: 4h target</div>
+          </div>
+        </div>
+        <div class="dash-lower">
+          <div class="dash-panel">
+            <div class="dash-panel-title">Recent Tickets</div>
+            <div class="ticket-row">
+              <div class="ticket-status st-prog"></div>
+              <div class="ticket-id">#TK-0089</div>
+              <div class="ticket-title">Outlook not syncing after password change</div>
+              <div class="ticket-dept">IT</div>
+            </div>
+            <div class="ticket-row">
+              <div class="ticket-status st-open"></div>
+              <div class="ticket-id">#TK-0088</div>
+              <div class="ticket-title">Annual leave balance discrepancy</div>
+              <div class="ticket-dept">HR</div>
+            </div>
+            <div class="ticket-row">
+              <div class="ticket-status st-done"></div>
+              <div class="ticket-id">#TK-0087</div>
+              <div class="ticket-title">VPN access request for remote work</div>
+              <div class="ticket-dept">IT</div>
+            </div>
+            <div class="ticket-row">
+              <div class="ticket-status st-done"></div>
+              <div class="ticket-id">#TK-0086</div>
+              <div class="ticket-title">New laptop setup and M365 activation</div>
+              <div class="ticket-dept">IT</div>
+            </div>
+            <div class="ticket-row">
+              <div class="ticket-status st-open"></div>
+              <div class="ticket-id">#TK-0085</div>
+              <div class="ticket-title">Expense claim approval delay query</div>
+              <div class="ticket-dept">HR</div>
+            </div>
+          </div>
+          <div class="dash-panel">
+            <div class="dash-panel-title">Most Viewed Articles</div>
+            <div class="faq-row">
+              <div class="faq-q">How to reset my Microsoft 365 password</div>
+              <div class="faq-views">1,204 views</div>
+            </div>
+            <div class="faq-row">
+              <div class="faq-q">Annual leave request process</div>
+              <div class="faq-views">987 views</div>
+            </div>
+            <div class="faq-row">
+              <div class="faq-q">How to connect to VPN from home</div>
+              <div class="faq-views">841 views</div>
+            </div>
+            <div class="faq-row">
+              <div class="faq-q">Expense claim submission guide</div>
+              <div class="faq-views">612 views</div>
+            </div>
+            <div class="faq-row">
+              <div class="faq-q">Visa renewal checklist and timeline</div>
+              <div class="faq-views">543 views</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TECH STACK ────────────────────────────────────────────── -->
+<section class="section tech-section" id="tech">
+  <div class="section-inner">
+    <div class="section-header">
+      <div class="section-eyebrow">Technology Stack</div>
+      <h2 class="section-title">Built on tools your team already uses.</h2>
+      <p class="section-desc">No expensive enterprise software. The entire platform is built on no-code and low-code tools that integrate with your existing Microsoft 365 environment.</p>
+    </div>
+    <div class="tech-grid">
+      <div class="tech-card">
+        <div class="tech-logo" style="background:rgba(0,120,212,.12);">🔷</div>
+        <div><div class="tech-name">Microsoft Teams</div><div class="tech-role">Employee Interface</div></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-logo" style="background:rgba(0,120,212,.12);">📋</div>
+        <div><div class="tech-name">Microsoft Forms</div><div class="tech-role">Request Intake</div></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-logo" style="background:rgba(0,120,212,.12);">📝</div>
+        <div><div class="tech-name">Microsoft Lists</div><div class="tech-role">Ticket Tracking</div></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-logo" style="background:rgba(0,120,212,.12);">⚡</div>
+        <div><div class="tech-name">Power Automate</div><div class="tech-role">Workflow Automation</div></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-logo" style="background:rgba(100,55,230,.12);">🔗</div>
+        <div><div class="tech-name">Make.com</div><div class="tech-role">Integration Layer</div></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-logo" style="background:rgba(0,0,0,.06);">⬜</div>
+        <div><div class="tech-name">Notion</div><div class="tech-role">Knowledge Base</div></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-logo" style="background:rgba(0,82,204,.12);">🎯</div>
+        <div><div class="tech-name">Jira</div><div class="tech-role">Ticket Management</div></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-logo" style="background:rgba(252,100,59,.12);">📌</div>
+        <div><div class="tech-name">Asana</div><div class="tech-role">Task Management</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── WHY ──────────────────────────────────────────────────── -->
+<section class="section" id="why">
+  <div class="section-inner">
+    <div class="section-header">
+      <div class="section-eyebrow">Why This Solution</div>
+      <h2 class="section-title">Built for efficiency.<br>Designed to scale.</h2>
+    </div>
+    <div class="why-grid">
+      <div class="why-card">
+        <div class="why-icon"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg></div>
+        <div><div class="why-title">Eliminate Repetitive Enquiries</div><div class="why-desc">Staff find answers instantly without calling or emailing HR or IT — freeing your team for higher-value work.</div></div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon"><svg viewBox="0 0 20 20"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"/></svg></div>
+        <div><div class="why-title">Improve Employee Productivity</div><div class="why-desc">Employees spend less time waiting for answers and more time doing their actual jobs — a measurable impact on output.</div></div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon"><svg viewBox="0 0 20 20"><path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z"/></svg></div>
+        <div><div class="why-title">Centralise Company Knowledge</div><div class="why-desc">One source of truth for all policies, processes, and guides — no more outdated documents scattered across email threads and shared drives.</div></div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clip-rule="evenodd"/></svg></div>
+        <div><div class="why-title">Faster Issue Resolution</div><div class="why-desc">Automated ticket routing means the right person gets notified instantly — reducing average resolution time from hours to minutes.</div></div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 5a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2h-2.22l.123.489.804.804A1 1 0 0113 18H7a1 1 0 01-.707-1.707l.804-.804L7.22 15H5a2 2 0 01-2-2V5zm5.771 7H5V5h10v7H8.771z" clip-rule="evenodd"/></svg></div>
+        <div><div class="why-title">No-Code / Low-Code</div><div class="why-desc">Built entirely with Microsoft 365, Make.com, and Notion — no expensive developers or custom software required to deploy or maintain.</div></div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg></div>
+        <div><div class="why-title">Scalable for AI Integration</div><div class="why-desc">Phase 2 introduces AI chat, Copilot integration, and intelligent routing — building on this foundation without rebuilding from scratch.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ROADMAP ────────────────────────────────────────────────── -->
+<section class="section" id="roadmap" style="background:var(--gray-50);">
+  <div class="section-inner" style="background:var(--gray-50);">
+    <div class="section-header">
+      <div class="section-eyebrow">Product Roadmap</div>
+      <h2 class="section-title">A platform built to grow.</h2>
+      <p class="section-desc">The platform launches as a no-code self-service hub, with AI capabilities layered in as Phase 2 — keeping costs low while building toward intelligent automation.</p>
+    </div>
+    <div class="roadmap-grid">
+      <div class="roadmap-card active">
+        <div class="roadmap-phase">Phase 1 — Now Available</div>
+        <h3 class="roadmap-title">Self-Service Foundation</h3>
+        <ul class="roadmap-items">
+          <li class="roadmap-item">HR Assistant — leave, benefits, policies</li>
+          <li class="roadmap-item">IT Support Centre — M365, VPN, devices</li>
+          <li class="roadmap-item">Notion Knowledge Base integration</li>
+          <li class="roadmap-item">Smart ticketing via Jira / Asana</li>
+          <li class="roadmap-item">Manager dashboard with KPIs</li>
+          <li class="roadmap-item">Power Automate + Make.com workflows</li>
+          <li class="roadmap-item">Microsoft Teams deployment</li>
+        </ul>
+      </div>
+      <div class="roadmap-card">
+        <div class="roadmap-phase">Phase 2 — Coming Next</div>
+        <h3 class="roadmap-title">AI-Powered Intelligence</h3>
+        <ul class="roadmap-items">
+          <li class="roadmap-item">AI Chat Assistant (Claude / ChatGPT)</li>
+          <li class="roadmap-item">Microsoft Copilot integration</li>
+          <li class="roadmap-item">Intelligent ticket routing by category</li>
+          <li class="roadmap-item">Executive analytics dashboard</li>
+          <li class="roadmap-item">Multi-language support (AR / EN)</li>
+          <li class="roadmap-item">Sentiment analysis on ticket content</li>
+          <li class="roadmap-item">Predictive knowledge gap detection</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ──────────────────────────────────────────────────── -->
+<section class="cta-section" id="cta">
+  <div class="cta-glow"></div>
+  <div class="cta-inner">
+    <div class="cta-eyebrow">Ready to deploy</div>
+    <h2 class="cta-title">Reduce tickets.<br>Empower employees.</h2>
+    <p class="cta-desc">The AI Employee Service Desk replaces scattered emails and repeat enquiries with a single, intelligent self-service platform — built with tools you already own.</p>
+    <div class="cta-actions">
+      <button class="btn-cta-primary">Get Started Today</button>
+      <button class="btn-cta-ghost">Browse Knowledge Base</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <div class="footer-logo-icon">
+            <svg viewBox="0 0 20 20"><path d="M10 2L3 7v10h5v-6h4v6h5V7L10 2z"/></svg>
+          </div>
+          <span class="footer-logo-text">AI Service Desk</span>
+        </div>
+        <p class="footer-tagline">A scalable no-code / low-code digital workplace solution designed to improve internal operations, employee experience, and service efficiency.</p>
+      </div>
+      <div class="footer-links-grid">
+        <div class="footer-links-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="#">HR Assistant</a></li>
+            <li><a href="#">IT Support Centre</a></li>
+            <li><a href="#">Knowledge Base</a></li>
+            <li><a href="#">Smart Ticketing</a></li>
+            <li><a href="#">Manager Dashboard</a></li>
+          </ul>
+        </div>
+        <div class="footer-links-col">
+          <h4>Technology</h4>
+          <ul>
+            <li><a href="#">Microsoft 365</a></li>
+            <li><a href="#">Power Automate</a></li>
+            <li><a href="#">Make.com</a></li>
+            <li><a href="#">Notion</a></li>
+            <li><a href="#">Jira / Asana</a></li>
+          </ul>
+        </div>
+        <div class="footer-links-col">
+          <h4>Roadmap</h4>
+          <ul>
+            <li><a href="#">Phase 1 — Live</a></li>
+            <li><a href="#">AI Chat Assistant</a></li>
+            <li><a href="#">Copilot Integration</a></li>
+            <li><a href="#">Analytics Dashboard</a></li>
+            <li><a href="#">Multi-Language</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 AI Employee Service Desk. All rights reserved.</div>
+      <div class="footer-credit">
+        <p>System Created by <strong>NAMCODEX</strong><span class="footer-divider"></span>Designed & Developed by <strong>Nafidah Mauna</strong></p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Theme toggle
+  function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    const icon = document.getElementById('theme-icon');
+    if (next === 'dark') {
+      icon.innerHTML = '<path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"/>';
+    } else {
+      icon.innerHTML = '<path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>';
+    }
+  }
+
+  // Smooth scroll
+  function scrollTo(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // Chip interaction
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', function() {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // Scroll-triggered nav background
+  window.addEventListener('scroll', () => {
+    const nav = document.querySelector('nav');
+    if (window.scrollY > 20) {
+      nav.style.boxShadow = '0 2px 20px rgba(0,0,0,.08)';
+    } else {
+      nav.style.boxShadow = 'none';
+    }
+  });
+</script>
+</body>
+</html>
