@@ -1,1207 +1,1964 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>AI Employee Service Desk — NAMCODEX</title>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AI Employee Service Desk</title>
 <style>
-  /* ── TOKENS ────────────────────────────────────────────── */
-  :root {
-    --black:   #111827;
-    --white:   #FFFFFF;
-    --gold:    #C9A227;
-    --gold-lt: #E8CC6A;
-    --gold-dk: #9E7D1A;
-    --gray-50: #F9FAFB;
-    --gray-100:#F3F4F6;
-    --gray-200:#E5E7EB;
-    --gray-400:#9CA3AF;
-    --gray-600:#4B5563;
-    --gray-800:#1F2937;
+/* ═══ DESIGN TOKENS ═══════════════════════════════════════ */
+:root{
+  --ink:#0D1520;--ink-70:#455060;--ink-40:#8C98A8;--ink-15:#EDF0F4;
+  --surface:#FFFFFF;--surface-2:#F5F7FA;--surface-3:#EDF0F4;
+  --gold:#C9A227;--gold-lt:#E2BB4A;--gold-dk:#9E7D1A;
+  --gold-bg:rgba(201,162,39,.09);--gold-border:rgba(201,162,39,.22);
+  --blue:#1D6FE8;--blue-bg:rgba(29,111,232,.08);--blue-border:rgba(29,111,232,.2);
+  --green:#0A8C5A;--green-bg:rgba(10,140,90,.08);--green-border:rgba(10,140,90,.2);
+  --red:#D13F3F;--red-bg:rgba(209,63,63,.08);--red-border:rgba(209,63,63,.2);
+  --amber:#C47A0B;--amber-bg:rgba(196,122,11,.09);--amber-border:rgba(196,122,11,.22);
+  --purple:#6741D9;--purple-bg:rgba(103,65,217,.08);--purple-border:rgba(103,65,217,.2);
+  --teal:#0A7D8C;--teal-bg:rgba(10,125,140,.08);
+  --border:#DDE2EA;--border-focus:#C9A227;
+  --shadow-xs:0 1px 2px rgba(13,21,32,.06);
+  --shadow-sm:0 2px 8px rgba(13,21,32,.07),0 1px 2px rgba(13,21,32,.04);
+  --shadow-md:0 6px 20px rgba(13,21,32,.08),0 2px 6px rgba(13,21,32,.04);
+  --shadow-lg:0 16px 48px rgba(13,21,32,.10),0 4px 12px rgba(13,21,32,.06);
+  --r:8px;--rl:12px;--rx:18px;
+  --font:'Segoe UI',system-ui,-apple-system,sans-serif;
+  --mono:'Cascadia Code','Consolas',monospace;
+  --sidebar:248px;
+  --topbar:58px;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --dur:160ms;
+}
+[data-theme=dark]{
+  --ink:#F0F4F8;--ink-70:#9AAAB8;--ink-40:#5A6878;--ink-15:#1E2635;
+  --surface:#111826;--surface-2:#18202E;--surface-3:#1E2A3A;
+  --border:#253040;--border-focus:#C9A227;
+  --gold-bg:rgba(201,162,39,.12);--blue-bg:rgba(29,111,232,.12);
+  --green-bg:rgba(10,140,90,.12);--red-bg:rgba(209,63,63,.12);
+  --amber-bg:rgba(196,122,11,.12);--purple-bg:rgba(103,65,217,.12);
+  --shadow-sm:0 2px 8px rgba(0,0,0,.3);--shadow-md:0 6px 20px rgba(0,0,0,.35);
+  --shadow-lg:0 16px 48px rgba(0,0,0,.45);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--surface);color:var(--ink);
+  line-height:1.55;transition:background var(--dur),color var(--dur);font-size:15px}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+textarea,input,select{font-family:inherit}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
-    --bg:         var(--white);
-    --bg-card:    var(--white);
-    --bg-nav:     rgba(255,255,255,0.85);
-    --border:     var(--gray-200);
-    --text-pri:   var(--black);
-    --text-sec:   var(--gray-600);
-    --text-mute:  var(--gray-400);
-    --shadow-sm:  0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
-    --shadow-md:  0 4px 16px rgba(0,0,0,.08), 0 1px 4px rgba(0,0,0,.04);
-    --shadow-lg:  0 12px 32px rgba(0,0,0,.1),  0 4px 12px rgba(0,0,0,.06);
-    --radius:     12px;
-    --radius-lg:  18px;
-    --radius-xl:  24px;
-    --font:       'Segoe UI', Inter, -apple-system, sans-serif;
-    --transition: 200ms cubic-bezier(.4,0,.2,1);
-  }
+/* ═══ LAYOUT ═══════════════════════════════════════════════ */
+.shell{display:flex;min-height:100vh}
 
-  [data-theme="dark"] {
-    --bg:        #0F1117;
-    --bg-card:   #1A1D27;
-    --bg-nav:    rgba(15,17,23,0.9);
-    --border:    #2D3245;
-    --text-pri:  #F9FAFB;
-    --text-sec:  #9CA3AF;
-    --text-mute: #6B7280;
-    --shadow-sm: 0 1px 3px rgba(0,0,0,.4);
-    --shadow-md: 0 4px 16px rgba(0,0,0,.4);
-    --shadow-lg: 0 12px 32px rgba(0,0,0,.5);
-  }
+/* SIDEBAR */
+.sidebar{
+  width:var(--sidebar);flex-shrink:0;
+  background:var(--ink);display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;height:100vh;z-index:200;
+  transition:transform .28s var(--ease);
+}
+.sb-head{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.06)}
+.sb-logo{display:flex;align-items:center;gap:10px}
+.sb-logo-mark{
+  width:34px;height:34px;border-radius:8px;
+  background:var(--gold);display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.sb-logo-mark svg{width:18px;height:18px;fill:var(--ink)}
+.sb-logo-text{display:flex;flex-direction:column;line-height:1.2}
+.sb-logo-name{font-size:13px;font-weight:700;color:#fff;letter-spacing:-.2px}
+.sb-logo-sub{font-size:10px;color:var(--gold);font-weight:600;letter-spacing:.6px;text-transform:uppercase}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 8px}
+.sb-section{margin-bottom:2px}
+.sb-section-label{
+  font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;
+  color:rgba(255,255,255,.26);padding:10px 10px 5px;
+}
+.sb-item{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 10px;border-radius:7px;margin-bottom:1px;
+  font-size:13px;font-weight:500;color:rgba(255,255,255,.52);
+  cursor:pointer;transition:all var(--dur);border:none;background:none;
+  width:100%;text-align:left;
+}
+.sb-item svg{width:15px;height:15px;fill:currentColor;flex-shrink:0;opacity:.8}
+.sb-item:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.82)}
+.sb-item.active{background:rgba(201,162,39,.14);color:var(--gold);font-weight:600}
+.sb-item.active svg{opacity:1}
+.sb-badge{
+  margin-left:auto;min-width:18px;height:18px;border-radius:9px;
+  padding:0 5px;font-size:10px;font-weight:700;
+  background:var(--red);color:#fff;display:inline-flex;align-items:center;justify-content:center;
+}
+.sb-foot{padding:14px 16px;border-top:1px solid rgba(255,255,255,.06)}
+.sb-user{display:flex;align-items:center;gap:9px}
+.sb-avatar{
+  width:30px;height:30px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--gold) 0%,var(--gold-lt) 100%);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;color:var(--ink);
+}
+.sb-user-name{font-size:12px;font-weight:600;color:rgba(255,255,255,.7);line-height:1.2}
+.sb-user-role{font-size:10px;color:rgba(255,255,255,.32)}
+.theme-btn{
+  margin-left:auto;width:26px;height:26px;border-radius:6px;
+  background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background var(--dur);border:none;
+}
+.theme-btn:hover{background:rgba(255,255,255,.14)}
+.theme-btn svg{width:13px;height:13px;fill:rgba(255,255,255,.45)}
 
-  /* ── RESET ─────────────────────────────────────────────── */
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-  body {
-    font-family: var(--font);
-    background: var(--bg);
-    color: var(--text-pri);
-    line-height: 1.6;
-    transition: background var(--transition), color var(--transition);
-  }
-  a { text-decoration: none; color: inherit; }
-  img { max-width: 100%; display: block; }
+/* TOPBAR */
+.topbar{
+  height:var(--topbar);background:var(--surface);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 28px;gap:14px;
+  position:sticky;top:0;z-index:100;
+}
+.topbar-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.menu-btn{
+  display:none;width:32px;height:32px;border-radius:7px;
+  background:var(--surface-2);border:1px solid var(--border);
+  align-items:center;justify-content:center;cursor:pointer;
+  flex-shrink:0;
+}
+.menu-btn svg{width:16px;height:16px;fill:var(--ink-70)}
+.topbar-title{font-size:15px;font-weight:700;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.search-wrap{
+  display:flex;align-items:center;gap:8px;
+  background:var(--surface-2);border:1px solid var(--border);
+  border-radius:8px;padding:6px 12px;width:240px;
+  transition:border-color var(--dur),width var(--dur);
+}
+.search-wrap:focus-within{border-color:var(--gold);width:280px}
+.search-wrap svg{width:13px;height:13px;fill:var(--ink-40);flex-shrink:0}
+.search-wrap input{border:none;background:none;outline:none;font-size:13px;color:var(--ink);width:100%}
+.search-wrap input::placeholder{color:var(--ink-40)}
+.icon-btn{
+  width:34px;height:34px;border-radius:8px;
+  background:var(--surface-2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all var(--dur);position:relative;flex-shrink:0;
+}
+.icon-btn:hover{border-color:var(--gold);background:var(--gold-bg)}
+.icon-btn svg{width:15px;height:15px;fill:var(--ink-70)}
+.notif-pip{
+  position:absolute;top:6px;right:6px;
+  width:7px;height:7px;border-radius:50%;
+  background:var(--red);border:2px solid var(--surface);
+}
 
-  /* ── NAV ────────────────────────────────────────────────── */
-  nav {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-    background: var(--bg-nav);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid var(--border);
-    padding: 0 40px;
-    height: 64px;
-    display: flex; align-items: center; justify-content: space-between;
-  }
-  .nav-brand {
-    display: flex; align-items: center; gap: 10px;
-  }
-  .nav-logo {
-    width: 36px; height: 36px;
-    background: var(--black);
-    border-radius: 8px;
-    display: flex; align-items: center; justify-content: center;
-    position: relative;
-    overflow: hidden;
-  }
-  [data-theme="dark"] .nav-logo { background: var(--gold); }
-  .nav-logo::after {
-    content: '';
-    position: absolute; inset: 0;
-    background: linear-gradient(135deg, rgba(201,162,39,.4) 0%, transparent 60%);
-  }
-  .nav-logo svg { width: 20px; height: 20px; fill: var(--gold); }
-  [data-theme="dark"] .nav-logo svg { fill: var(--black); }
-  .nav-brand-text { display: flex; flex-direction: column; line-height: 1.2; }
-  .nav-name { font-size: 14px; font-weight: 700; letter-spacing: -.2px; }
-  .nav-sub  { font-size: 10px; color: var(--gold); font-weight: 600; letter-spacing: .5px; text-transform: uppercase; }
-  .nav-links { display: flex; align-items: center; gap: 4px; }
-  .nav-link {
-    padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 500;
-    color: var(--text-sec); cursor: pointer; transition: all var(--transition);
-    border: none; background: none;
-  }
-  .nav-link:hover { background: var(--gray-100); color: var(--text-pri); }
-  [data-theme="dark"] .nav-link:hover { background: #2D3245; }
-  .nav-actions { display: flex; align-items: center; gap: 10px; }
-  .theme-toggle {
-    width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border);
-    background: var(--bg-card); cursor: pointer; display: flex; align-items: center;
-    justify-content: center; transition: all var(--transition);
-  }
-  .theme-toggle:hover { border-color: var(--gold); }
-  .theme-toggle svg { width: 16px; height: 16px; fill: var(--text-sec); }
-  .btn-nav-primary {
-    padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 600;
-    background: var(--black); color: var(--white); border: none; cursor: pointer;
-    transition: all var(--transition);
-  }
-  [data-theme="dark"] .btn-nav-primary { background: var(--gold); color: var(--black); }
-  .btn-nav-primary:hover { background: var(--gold); color: var(--black); transform: translateY(-1px); }
-  [data-theme="dark"] .btn-nav-primary:hover { background: var(--gold-lt); }
+/* MAIN */
+.main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.content{flex:1;padding:24px 28px}
 
-  /* ── HERO ───────────────────────────────────────────────── */
-  .hero {
-    min-height: 100vh;
-    padding: 120px 40px 80px;
-    display: flex; align-items: center;
-    background: var(--bg);
-    position: relative;
-    overflow: hidden;
-  }
-  .hero-grid {
-    position: absolute; inset: 0; opacity: .035;
-    background-image:
-      linear-gradient(var(--gray-400) 1px, transparent 1px),
-      linear-gradient(90deg, var(--gray-400) 1px, transparent 1px);
-    background-size: 48px 48px;
-  }
-  [data-theme="dark"] .hero-grid { opacity: .06; }
-  .hero-glow {
-    position: absolute; top: -200px; right: -200px;
-    width: 700px; height: 700px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(201,162,39,.12) 0%, transparent 70%);
-    pointer-events: none;
-  }
-  .hero-inner {
-    max-width: 1200px; margin: 0 auto; width: 100%;
-    position: relative; z-index: 1;
-    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
-  }
-  .hero-badge {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 5px 12px 5px 8px;
-    background: rgba(201,162,39,.1); border: 1px solid rgba(201,162,39,.25);
-    border-radius: 40px; margin-bottom: 24px;
-  }
-  .hero-badge-dot {
-    width: 6px; height: 6px; border-radius: 50%;
-    background: var(--gold); animation: pulse 2s infinite;
-  }
-  @keyframes pulse {
-    0%,100% { opacity: 1; transform: scale(1); }
-    50% { opacity: .6; transform: scale(1.3); }
-  }
-  .hero-badge span { font-size: 11px; font-weight: 600; color: var(--gold); letter-spacing: .5px; text-transform: uppercase; }
-  .hero-title {
-    font-size: clamp(36px, 5vw, 58px);
-    font-weight: 800; letter-spacing: -1.5px; line-height: 1.08;
-    margin-bottom: 20px;
-  }
-  .hero-title .accent { color: var(--gold); }
-  .hero-desc {
-    font-size: 17px; color: var(--text-sec); line-height: 1.7;
-    margin-bottom: 36px; max-width: 480px;
-  }
-  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 48px; }
-  .btn-primary {
-    padding: 13px 24px; border-radius: 10px; font-size: 14px; font-weight: 600;
-    background: var(--black); color: var(--white); border: 2px solid var(--black);
-    cursor: pointer; transition: all var(--transition); display: inline-flex;
-    align-items: center; gap: 8px; white-space: nowrap;
-  }
-  [data-theme="dark"] .btn-primary { background: var(--gold); color: var(--black); border-color: var(--gold); }
-  .btn-primary:hover { background: var(--gold); color: var(--black); border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(201,162,39,.25); }
-  .btn-secondary {
-    padding: 13px 24px; border-radius: 10px; font-size: 14px; font-weight: 600;
-    background: transparent; color: var(--text-pri); border: 2px solid var(--border);
-    cursor: pointer; transition: all var(--transition); display: inline-flex;
-    align-items: center; gap: 8px; white-space: nowrap;
-  }
-  .btn-secondary:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
-  .btn-ghost {
-    padding: 11px 20px; border-radius: 10px; font-size: 13px; font-weight: 600;
-    background: var(--gray-100); color: var(--text-pri); border: 1px solid var(--border);
-    cursor: pointer; transition: all var(--transition); display: inline-flex;
-    align-items: center; gap: 7px;
-  }
-  [data-theme="dark"] .btn-ghost { background: #2D3245; border-color: #3D4260; }
-  .btn-ghost:hover { background: var(--gold); color: var(--black); border-color: var(--gold); transform: translateY(-1px); }
-  .hero-stats { display: flex; gap: 32px; }
-  .stat { display: flex; flex-direction: column; }
-  .stat-num { font-size: 28px; font-weight: 800; color: var(--gold); letter-spacing: -1px; }
-  .stat-label { font-size: 12px; color: var(--text-mute); font-weight: 500; letter-spacing: .3px; }
+/* ═══ PAGES ════════════════════════════════════════════════ */
+.page{display:none}.page.active{display:block}
 
-  /* Hero Visual */
-  .hero-visual {
-    position: relative;
-  }
-  .hero-card-main {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-lg);
-    overflow: hidden;
-  }
-  .hero-card-topbar {
-    background: var(--black); padding: 16px 20px;
-    display: flex; align-items: center; justify-content: space-between;
-  }
-  [data-theme="dark"] .hero-card-topbar { background: #0A0C14; }
-  .topbar-brand { display: flex; align-items: center; gap: 8px; }
-  .topbar-brand-icon {
-    width: 28px; height: 28px; border-radius: 6px;
-    background: var(--gold); display: flex; align-items: center; justify-content: center;
-  }
-  .topbar-brand-icon svg { width: 14px; height: 14px; fill: var(--black); }
-  .topbar-name { color: var(--white); font-size: 13px; font-weight: 700; }
-  .topbar-dots { display: flex; gap: 6px; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; }
-  .dot-r { background: #FF5F57; } .dot-y { background: #FFBD2E; } .dot-g { background: #28C840; }
-  .hero-card-body { padding: 20px; }
-  .search-bar {
-    display: flex; align-items: center; gap: 10px;
-    background: var(--gray-50); border: 1px solid var(--border);
-    border-radius: 10px; padding: 10px 16px; margin-bottom: 16px;
-  }
-  [data-theme="dark"] .search-bar { background: #0F1117; border-color: #2D3245; }
-  .search-bar svg { width: 16px; height: 16px; fill: var(--text-mute); flex-shrink: 0; }
-  .search-bar span { font-size: 13px; color: var(--text-mute); }
-  .search-bar .kbd {
-    margin-left: auto; background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: 4px; padding: 2px 6px; font-size: 10px; color: var(--text-mute);
-    font-family: monospace;
-  }
-  .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
-  .chip {
-    padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 600;
-    border: 1px solid var(--border); color: var(--text-sec); background: var(--bg-card);
-    cursor: pointer; transition: all var(--transition);
-  }
-  .chip:hover, .chip.active { background: var(--gold); color: var(--black); border-color: var(--gold); }
-  .mini-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .mini-card {
-    background: var(--gray-50); border: 1px solid var(--border);
-    border-radius: 10px; padding: 14px;
-    display: flex; align-items: flex-start; gap: 10px;
-    transition: all var(--transition);
-  }
-  [data-theme="dark"] .mini-card { background: #0F1117; border-color: #2D3245; }
-  .mini-card:hover { border-color: var(--gold); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
-  .mini-icon {
-    width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .mini-icon svg { width: 16px; height: 16px; }
-  .mini-card-title { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
-  .mini-card-sub { font-size: 10px; color: var(--text-mute); }
-  .floating-notif {
-    position: absolute; bottom: -16px; left: -24px;
-    background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: 12px; padding: 12px 16px;
-    box-shadow: var(--shadow-md);
-    display: flex; align-items: center; gap: 10px;
-    min-width: 220px;
-    animation: float 3s ease-in-out infinite;
-  }
-  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-  .notif-icon {
-    width: 32px; height: 32px; border-radius: 8px; background: rgba(40,200,64,.12);
-    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-  }
-  .notif-icon svg { width: 16px; height: 16px; fill: #28C840; }
-  .notif-title { font-size: 12px; font-weight: 700; }
-  .notif-sub { font-size: 10px; color: var(--text-mute); }
+/* ═══ REUSABLE COMPONENTS ══════════════════════════════════ */
 
-  /* ── SECTION WRAPPER ────────────────────────────────────── */
-  .section { padding: 96px 40px; }
-  .section-inner { max-width: 1200px; margin: 0 auto; }
-  .section-eyebrow {
-    display: inline-flex; align-items: center; gap: 6px;
-    font-size: 11px; font-weight: 700; color: var(--gold);
-    letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px;
-  }
-  .section-eyebrow::before {
-    content: ''; display: block; width: 20px; height: 2px; background: var(--gold);
-  }
-  .section-title {
-    font-size: clamp(28px, 4vw, 44px); font-weight: 800;
-    letter-spacing: -1px; line-height: 1.15; margin-bottom: 16px;
-  }
-  .section-desc { font-size: 16px; color: var(--text-sec); max-width: 540px; line-height: 1.7; }
-  .section-header { margin-bottom: 56px; }
+/* Page header */
+.ph{margin-bottom:22px}
+.ph-eye{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:3px}
+.ph-title{font-size:22px;font-weight:800;letter-spacing:-.5px;line-height:1.2;margin-bottom:5px}
+.ph-desc{font-size:13px;color:var(--ink-70);line-height:1.6;max-width:620px}
 
-  /* ── FEATURES GRID ──────────────────────────────────────── */
-  .features-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-  }
-  .feature-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 32px;
-    transition: all var(--transition);
-    position: relative;
-    overflow: hidden;
-    cursor: pointer;
-  }
-  .feature-card::after {
-    content: ''; position: absolute; top: 0; left: 0; right: 0;
-    height: 3px; background: transparent; transition: background var(--transition);
-  }
-  .feature-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); border-color: var(--gold); }
-  .feature-card:hover::after { background: linear-gradient(90deg, var(--gold), var(--gold-lt)); }
-  .feature-icon-wrap {
-    width: 48px; height: 48px; border-radius: 12px;
-    display: flex; align-items: center; justify-content: center;
-    margin-bottom: 20px;
-  }
-  .feature-icon-wrap svg { width: 24px; height: 24px; }
-  .feature-title { font-size: 18px; font-weight: 700; margin-bottom: 10px; letter-spacing: -.3px; }
-  .feature-desc { font-size: 14px; color: var(--text-sec); line-height: 1.65; margin-bottom: 20px; }
-  .feature-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; }
-  .tag {
-    padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 600;
-    background: var(--gray-100); color: var(--text-sec);
-  }
-  [data-theme="dark"] .tag { background: #2D3245; }
-  .feature-link {
-    display: inline-flex; align-items: center; gap: 6px;
-    font-size: 13px; font-weight: 700; color: var(--gold);
-    border: none; background: none; cursor: pointer; padding: 0;
-    transition: gap var(--transition);
-  }
-  .feature-link:hover { gap: 10px; }
-  .feature-link svg { width: 14px; height: 14px; fill: var(--gold); }
+/* Card */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);box-shadow:var(--shadow-xs)}
+.card-head{
+  padding:14px 18px 12px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.card-title{font-size:13px;font-weight:700;letter-spacing:-.2px}
+.card-sub{font-size:11px;color:var(--ink-70);margin-top:2px}
+.card-body{padding:18px}
 
-  /* Feature card icon colors */
-  .ic-gold  { background: rgba(201,162,39,.12); }
-  .ic-blue  { background: rgba(59,130,246,.12); }
-  .ic-green { background: rgba(16,185,129,.12); }
-  .ic-purple{ background: rgba(139,92,246,.12); }
-  .ic-red   { background: rgba(239,68,68,.12); }
-  .ic-indigo{ background: rgba(99,102,241,.12); }
-  .ic-gold svg   { fill: var(--gold); }
-  .ic-blue svg   { fill: #3B82F6; }
-  .ic-green svg  { fill: #10B981; }
-  .ic-purple svg { fill: #8B5CF6; }
-  .ic-red svg    { fill: #EF4444; }
-  .ic-indigo svg { fill: #6366F1; }
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 16px;border-radius:var(--r);font-size:13px;font-weight:600;
+  cursor:pointer;transition:all var(--dur);white-space:nowrap;border:none;
+}
+.btn svg{width:14px;height:14px;fill:currentColor;flex-shrink:0}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:hover{background:var(--gold);color:var(--ink);transform:translateY(-1px);box-shadow:0 4px 14px rgba(201,162,39,.3)}
+.btn-gold{background:var(--gold);color:var(--ink)}
+.btn-gold:hover{background:var(--gold-lt);transform:translateY(-1px);box-shadow:0 4px 14px rgba(201,162,39,.3)}
+.btn-outline{background:transparent;color:var(--ink);border:1.5px solid var(--border)}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold)}
+.btn-ghost{background:var(--surface-2);color:var(--ink-70);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--gold-bg);color:var(--gold);border-color:var(--gold-border)}
+.btn-danger{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-sm svg{width:12px;height:12px}
+.btn-xs{padding:4px 9px;font-size:11px;border-radius:6px}
 
-  /* ── TECH STACK ─────────────────────────────────────────── */
-  .tech-section { background: var(--gray-50); }
-  [data-theme="dark"] .tech-section { background: #0A0C14; }
-  .tech-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-  .tech-card {
-    background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 24px 20px;
-    display: flex; align-items: center; gap: 16px;
-    transition: all var(--transition);
-  }
-  .tech-card:hover { border-color: var(--gold); box-shadow: var(--shadow-sm); transform: translateY(-2px); }
-  .tech-logo {
-    width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 20px;
-  }
-  .tech-name { font-size: 14px; font-weight: 700; }
-  .tech-role { font-size: 12px; color: var(--text-mute); margin-top: 2px; }
+/* Status badges */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:5px;font-size:11px;font-weight:700}
+.badge-dot{width:5px;height:5px;border-radius:50%}
+.b-open{background:var(--amber-bg);color:var(--amber)}.b-open .badge-dot{background:var(--amber)}
+.b-prog{background:var(--blue-bg);color:var(--blue)}.b-prog .badge-dot{background:var(--blue)}
+.b-done{background:var(--green-bg);color:var(--green)}.b-done .badge-dot{background:var(--green)}
+.b-esc{background:var(--red-bg);color:var(--red)}.b-esc .badge-dot{background:var(--red)}
+.b-hold{background:var(--purple-bg);color:var(--purple)}.b-hold .badge-dot{background:var(--purple)}
+.b-new{background:var(--gold-bg);color:var(--gold)}.b-new .badge-dot{background:var(--gold)}
 
-  /* ── DASHBOARD PREVIEW ──────────────────────────────────── */
-  .dashboard-preview {
-    background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: var(--radius-xl); box-shadow: var(--shadow-lg);
-    overflow: hidden;
-  }
-  .dash-topbar {
-    background: var(--black); padding: 14px 24px;
-    display: flex; align-items: center; justify-content: space-between;
-  }
-  [data-theme="dark"] .dash-topbar { background: #0A0C14; }
-  .dash-title { color: var(--white); font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-  .dash-title svg { width: 16px; height: 16px; fill: var(--gold); }
-  .dash-badges { display: flex; gap: 8px; }
-  .badge {
-    padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 700;
-  }
-  .badge-gold { background: rgba(201,162,39,.2); color: var(--gold); }
-  .badge-green { background: rgba(40,200,64,.15); color: #28C840; }
-  .dash-body { padding: 24px; }
-  .dash-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
-  .kpi {
-    background: var(--gray-50); border: 1px solid var(--border);
-    border-radius: 10px; padding: 16px;
-    transition: all var(--transition);
-  }
-  [data-theme="dark"] .kpi { background: #0F1117; border-color: #2D3245; }
-  .kpi:hover { border-color: var(--gold); transform: translateY(-1px); }
-  .kpi-label { font-size: 11px; color: var(--text-mute); font-weight: 600; letter-spacing: .3px; text-transform: uppercase; margin-bottom: 6px; }
-  .kpi-value { font-size: 28px; font-weight: 800; color: var(--text-pri); letter-spacing: -1px; line-height: 1; }
-  .kpi-delta {
-    font-size: 11px; font-weight: 700; margin-top: 4px;
-    display: inline-flex; align-items: center; gap: 3px;
-  }
-  .delta-up { color: #10B981; } .delta-down { color: #EF4444; } .delta-neu { color: var(--text-mute); }
-  .dash-lower { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
-  .dash-panel {
-    background: var(--gray-50); border: 1px solid var(--border);
-    border-radius: 10px; padding: 16px;
-  }
-  [data-theme="dark"] .dash-panel { background: #0F1117; border-color: #2D3245; }
-  .dash-panel-title { font-size: 12px; font-weight: 700; color: var(--text-sec); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 14px; }
-  .ticket-row {
-    display: flex; align-items: center; gap: 10px;
-    padding: 8px 0; border-bottom: 1px solid var(--border);
-  }
-  .ticket-row:last-child { border-bottom: none; }
-  .ticket-status {
-    width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
-  }
-  .st-open { background: #F59E0B; }
-  .st-prog { background: #3B82F6; }
-  .st-done { background: #10B981; }
-  .ticket-id { font-size: 10px; font-family: monospace; color: var(--text-mute); width: 48px; flex-shrink: 0; }
-  .ticket-title { font-size: 12px; font-weight: 600; flex: 1; }
-  .ticket-dept { font-size: 10px; color: var(--text-mute); }
-  .faq-row {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 8px 0; border-bottom: 1px solid var(--border);
-  }
-  .faq-row:last-child { border-bottom: none; }
-  .faq-q { font-size: 11px; font-weight: 600; flex: 1; line-height: 1.4; }
-  .faq-views { font-size: 10px; color: var(--gold); font-weight: 700; margin-left: 8px; white-space: nowrap; }
+/* Tags */
+.tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;
+  font-size:11px;font-weight:600;background:var(--surface-2);color:var(--ink-70);border:1px solid var(--border)}
+.t-gold{background:var(--gold-bg);color:var(--gold);border-color:var(--gold-border)}
+.t-blue{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-border)}
+.t-green{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
+.t-red{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}
+.t-purple{background:var(--purple-bg);color:var(--purple);border-color:var(--purple-border)}
 
-  /* ── ROADMAP ────────────────────────────────────────────── */
-  .roadmap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .roadmap-card {
-    background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: var(--radius-lg); padding: 28px;
-    transition: all var(--transition);
-  }
-  .roadmap-card:hover { border-color: var(--gold); box-shadow: var(--shadow-md); }
-  .roadmap-phase {
-    font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase;
-    color: var(--gold); margin-bottom: 6px;
-  }
-  .roadmap-title { font-size: 18px; font-weight: 700; margin-bottom: 14px; letter-spacing: -.3px; }
-  .roadmap-items { list-style: none; display: flex; flex-direction: column; gap: 8px; }
-  .roadmap-item {
-    display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-sec);
-  }
-  .roadmap-item::before {
-    content: ''; width: 6px; height: 6px; border-radius: 50%;
-    background: var(--border); flex-shrink: 0;
-  }
-  .roadmap-card.active .roadmap-item::before { background: var(--gold); }
+/* Grid helpers */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.g65{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.flex{display:flex}.aic{align-items:center}.jcb{justify-content:space-between}.gap8{gap:8px}.gap12{gap:12px}
+.mb4{margin-bottom:4px}.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}.mb20{margin-bottom:20px}
+.ml-a{margin-left:auto}.w-full{width:100%}
+.txt-muted{color:var(--ink-70)}.txt-sm{font-size:12px}.txt-xs{font-size:11px}.txt-bold{font-weight:700}
 
-  /* ── WHY SECTION ────────────────────────────────────────── */
-  .why-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .why-card {
-    display: flex; align-items: flex-start; gap: 16px;
-    background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 24px;
-    transition: all var(--transition);
-  }
-  .why-card:hover { border-color: var(--gold); box-shadow: var(--shadow-sm); }
-  .why-icon {
-    width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-    background: rgba(201,162,39,.1);
-  }
-  .why-icon svg { width: 20px; height: 20px; fill: var(--gold); }
-  .why-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
-  .why-desc { font-size: 13px; color: var(--text-sec); line-height: 1.6; }
+/* Divider */
+.hr{height:1px;background:var(--border);margin:0}
 
-  /* ── CTA SECTION ────────────────────────────────────────── */
-  .cta-section {
-    background: var(--black); padding: 96px 40px;
-    position: relative; overflow: hidden;
-  }
-  .cta-glow {
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    width: 600px; height: 400px;
-    background: radial-gradient(ellipse, rgba(201,162,39,.15) 0%, transparent 70%);
-    pointer-events: none;
-  }
-  .cta-inner { max-width: 700px; margin: 0 auto; text-align: center; position: relative; z-index: 1; }
-  .cta-eyebrow { font-size: 11px; font-weight: 700; color: var(--gold); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px; }
-  .cta-title { font-size: clamp(32px, 5vw, 52px); font-weight: 800; color: var(--white); letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 16px; }
-  .cta-desc { font-size: 16px; color: rgba(255,255,255,.55); line-height: 1.7; margin-bottom: 40px; }
-  .cta-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
-  .btn-cta-primary {
-    padding: 15px 32px; border-radius: 10px; font-size: 15px; font-weight: 700;
-    background: var(--gold); color: var(--black); border: 2px solid var(--gold);
-    cursor: pointer; transition: all var(--transition);
-  }
-  .btn-cta-primary:hover { background: var(--gold-lt); border-color: var(--gold-lt); transform: translateY(-2px); box-shadow: 0 12px 28px rgba(201,162,39,.3); }
-  .btn-cta-ghost {
-    padding: 15px 32px; border-radius: 10px; font-size: 15px; font-weight: 700;
-    background: transparent; color: var(--white); border: 2px solid rgba(255,255,255,.2);
-    cursor: pointer; transition: all var(--transition);
-  }
-  .btn-cta-ghost:hover { border-color: rgba(255,255,255,.5); transform: translateY(-2px); }
+/* Form */
+.fl{display:flex;flex-direction:column;gap:3px;margin-bottom:13px}
+.fl label{font-size:11px;font-weight:700;color:var(--ink);letter-spacing:.2px}
+.fl .req{color:var(--red)}
+.fi{padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--r);
+  font-size:13px;color:var(--ink);background:var(--surface);outline:none;
+  transition:border-color var(--dur);width:100%}
+.fi:focus{border-color:var(--gold)}
+.fi-hint{font-size:11px;color:var(--ink-40);margin-top:3px}
+textarea.fi{resize:vertical;min-height:90px;line-height:1.55}
+select.fi option{background:var(--surface)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
-  /* ── FOOTER ─────────────────────────────────────────────── */
-  footer {
-    background: var(--black); border-top: 1px solid #1F2937;
-    padding: 48px 40px 32px;
-  }
-  .footer-inner { max-width: 1200px; margin: 0 auto; }
-  .footer-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; }
-  .footer-brand { max-width: 280px; }
-  .footer-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-  .footer-logo-icon {
-    width: 36px; height: 36px; background: var(--gold); border-radius: 8px;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .footer-logo-icon svg { width: 20px; height: 20px; fill: var(--black); }
-  .footer-logo-text { color: var(--white); font-size: 16px; font-weight: 800; }
-  .footer-tagline { font-size: 13px; color: rgba(255,255,255,.4); line-height: 1.6; }
-  .footer-links-grid { display: flex; gap: 64px; }
-  .footer-links-col h4 { color: rgba(255,255,255,.6); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px; }
-  .footer-links-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-  .footer-links-col li a { color: rgba(255,255,255,.45); font-size: 13px; transition: color var(--transition); }
-  .footer-links-col li a:hover { color: var(--gold); }
-  .footer-bottom { border-top: 1px solid #1F2937; padding-top: 24px; display: flex; justify-content: space-between; align-items: center; }
-  .footer-copy { font-size: 12px; color: rgba(255,255,255,.3); }
-  .footer-credit { text-align: right; }
-  .footer-credit p { font-size: 11px; color: rgba(255,255,255,.25); line-height: 1.6; }
-  .footer-credit strong { color: var(--gold); }
-  .footer-divider { width: 1px; height: 12px; background: rgba(255,255,255,.15); display: inline-block; margin: 0 6px; }
+/* Bar chart */
+.bar-row{display:flex;flex-direction:column;gap:5px;margin-bottom:11px}
+.bar-row:last-child{margin-bottom:0}
+.bar-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+.bar-name{font-size:12px;font-weight:600;color:var(--ink)}
+.bar-val{font-size:11px;font-weight:700;color:var(--ink-70)}
+.bar-track{height:5px;background:var(--surface-3);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width 1.1s var(--ease)}
 
-  /* ── DIVIDER ────────────────────────────────────────────── */
-  .divider {
-    height: 1px; background: var(--border);
-    max-width: 1200px; margin: 0 auto;
-  }
+/* KPI card */
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);
+  padding:18px;box-shadow:var(--shadow-xs);transition:all .2s var(--ease)}
+.kpi:hover{box-shadow:var(--shadow-sm);border-color:var(--gold);transform:translateY(-2px)}
+.kpi-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.kpi-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.kpi-icon svg{width:17px;height:17px}
+.kpi-trend{font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;
+  display:inline-flex;align-items:center;gap:2px}
+.tr-up{background:var(--green-bg);color:var(--green)}
+.tr-dn{background:var(--red-bg);color:var(--red)}
+.tr-n{background:var(--amber-bg);color:var(--amber)}
+.kpi-val{font-size:28px;font-weight:800;letter-spacing:-1px;line-height:1;margin-bottom:3px}
+.kpi-label{font-size:11px;color:var(--ink-70);font-weight:500}
 
-  /* ── RESPONSIVE ─────────────────────────────────────────── */
-  @media (max-width: 1024px) {
-    .hero-inner { grid-template-columns: 1fr; gap: 48px; }
-    .hero-visual { display: none; }
-    .features-grid { grid-template-columns: 1fr 1fr; }
-    .tech-grid { grid-template-columns: repeat(2, 1fr); }
-    .dash-kpis { grid-template-columns: repeat(2, 1fr); }
-    .dash-lower { grid-template-columns: 1fr; }
-    .footer-top { flex-direction: column; gap: 40px; }
-    .footer-links-grid { gap: 32px; flex-wrap: wrap; }
-  }
-  @media (max-width: 768px) {
-    nav { padding: 0 20px; }
-    .nav-links { display: none; }
-    .section { padding: 64px 20px; }
-    .hero { padding: 100px 20px 64px; }
-    .features-grid { grid-template-columns: 1fr; }
-    .tech-grid { grid-template-columns: 1fr 1fr; }
-    .roadmap-grid { grid-template-columns: 1fr; }
-    .why-grid { grid-template-columns: 1fr; }
-    .cta-section { padding: 64px 20px; }
-    footer { padding: 40px 20px 24px; }
-    .footer-links-grid { flex-direction: column; gap: 24px; }
-    .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
-    .footer-credit { text-align: center; }
-    .hero-stats { gap: 20px; }
-    .hero-actions { flex-direction: column; }
-    .hero-actions .btn-primary, .hero-actions .btn-secondary, .hero-actions .btn-ghost { width: 100%; justify-content: center; }
-    .dash-kpis { grid-template-columns: 1fr 1fr; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-  }
+/* Table */
+.t-wrap{overflow-x:auto}
+table.dt{width:100%;border-collapse:collapse}
+table.dt th{font-size:10px;font-weight:700;color:var(--ink-70);text-transform:uppercase;
+  letter-spacing:.5px;padding:9px 14px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+table.dt td{padding:11px 14px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+table.dt tr:last-child td{border-bottom:none}
+table.dt tbody tr:hover td{background:var(--surface-2)}
+.t-id{font-family:var(--mono);font-size:11px;color:var(--ink-70)}
+.t-title{font-weight:600;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Tool icon (replaces emoji logos) */
+.tool-icon{
+  width:32px;height:32px;border-radius:7px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.tool-icon svg{width:17px;height:17px}
+
+/* Activity */
+.act-feed{display:flex;flex-direction:column}
+.act-item{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid var(--border)}
+.act-item:last-child{border-bottom:none}
+.act-icon{width:28px;height:28px;border-radius:7px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;margin-top:1px}
+.act-icon svg{width:13px;height:13px}
+.act-text{font-size:12px;color:var(--ink);line-height:1.5}
+.act-text b{font-weight:700}
+.act-time{font-size:10px;color:var(--ink-40);margin-top:2px}
+
+/* ═══ AUTOMATION FLOW DIAGRAM ═══════════════════════════════ */
+.flow-wrap{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--rl);padding:22px;overflow-x:auto}
+.flow-chain{display:flex;align-items:center;gap:0;min-width:max-content}
+.flow-node{display:flex;flex-direction:column;align-items:center;gap:5px;width:110px;flex-shrink:0}
+.flow-box{
+  width:100%;padding:9px 8px;border-radius:var(--r);
+  font-size:10px;font-weight:700;text-align:center;line-height:1.35;
+}
+.fb-trigger{background:var(--ink);color:#fff}
+.fb-check{background:var(--amber-bg);border:1px solid var(--amber-border);color:var(--amber)}
+.fb-yes{background:var(--green-bg);border:1px solid var(--green-border);color:var(--green)}
+.fb-no{background:var(--red-bg);border:1px solid var(--red-border);color:var(--red)}
+.fb-action{background:var(--blue-bg);border:1px solid var(--blue-border);color:var(--blue)}
+.fb-end{background:var(--gold-bg);border:1px solid var(--gold-border);color:var(--gold)}
+.flow-node-sub{font-size:9px;color:var(--ink-70);text-align:center;line-height:1.3}
+.flow-arr{
+  width:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  margin-bottom:18px;color:var(--ink-40);
+}
+.flow-arr svg{width:14px;height:14px;fill:var(--ink-40)}
+
+/* ═══ KNOWLEDGE BASE ════════════════════════════════════════ */
+.kb-hero{
+  background:linear-gradient(140deg,var(--ink) 0%,#1B2C45 100%);
+  border-radius:var(--rx);padding:30px 28px;margin-bottom:20px;position:relative;overflow:hidden;
+}
+.kb-hero::after{
+  content:'';position:absolute;top:-80px;right:-80px;
+  width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(201,162,39,.14),transparent 70%);pointer-events:none;
+}
+.kb-hero-title{font-size:20px;font-weight:800;color:#fff;margin-bottom:5px;position:relative}
+.kb-hero-sub{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:18px;position:relative}
+.kb-search{
+  display:flex;align-items:center;gap:9px;
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);
+  border-radius:9px;padding:9px 14px;position:relative;
+  transition:border-color var(--dur);
+}
+.kb-search:focus-within{border-color:var(--gold)}
+.kb-search svg{width:15px;height:15px;fill:rgba(255,255,255,.45);flex-shrink:0}
+.kb-search input{flex:1;border:none;background:none;outline:none;font-size:13px;color:#fff}
+.kb-search input::placeholder{color:rgba(255,255,255,.38)}
+.kb-search-btn{
+  padding:6px 14px;border-radius:7px;background:var(--gold);color:var(--ink);
+  font-size:12px;font-weight:700;cursor:pointer;border:none;white-space:nowrap;
+  transition:background var(--dur);
+}
+.kb-search-btn:hover{background:var(--gold-lt)}
+.kb-stats{display:flex;gap:22px;margin-top:14px;position:relative}
+.kb-stat-num{font-size:20px;font-weight:800;color:var(--gold);line-height:1}
+.kb-stat-label{font-size:10px;color:rgba(255,255,255,.4);margin-top:2px}
+
+.kb-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.kb-cat{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);
+  padding:18px 16px;cursor:pointer;transition:all .2s var(--ease);
+  display:flex;flex-direction:column;
+}
+.kb-cat:hover{border-color:var(--gold);box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.kb-cat-icon{width:40px;height:40px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.kb-cat-icon svg{width:19px;height:19px}
+.kb-cat-title{font-size:13px;font-weight:700;margin-bottom:3px}
+.kb-cat-count{font-size:11px;color:var(--ink-70)}
+.kb-cat-arr{margin-top:auto;padding-top:10px}
+.kb-cat-arr svg{width:13px;height:13px;fill:var(--border)}
+.kb-cat:hover .kb-cat-arr svg{fill:var(--gold)}
+
+.kb-art-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s}
+.kb-art-row:last-child{border-bottom:none}
+.kb-art-row:hover .kb-art-title{color:var(--gold)}
+.kb-art-icon{width:34px;height:34px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.kb-art-icon svg{width:15px;height:15px}
+.kb-art-title{font-size:13px;font-weight:600;margin-bottom:2px;transition:color .15s}
+.kb-art-meta{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--ink-70)}
+.kb-art-views svg{width:10px;height:10px;fill:var(--ink-70)}
+.kb-helpful{margin-left:auto;font-size:11px;font-weight:700;color:var(--green);flex-shrink:0}
+
+/* ═══ CHAT / ASK HR / ASK IT ════════════════════════════════ */
+.chat-layout{display:flex;gap:14px;height:calc(100vh - var(--topbar) - 140px);min-height:480px}
+.chat-aside{width:220px;flex-shrink:0;display:flex;flex-direction:column;gap:12px}
+.chat-aside-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;flex-shrink:0}
+.chat-aside-head{padding:12px 14px;border-bottom:1px solid var(--border);font-size:12px;font-weight:700}
+.quick-btn{
+  display:flex;align-items:center;gap:8px;width:100%;
+  padding:8px 12px;border:none;background:none;font-size:12px;font-weight:500;
+  color:var(--ink-70);cursor:pointer;transition:all var(--dur);text-align:left;
+  border-bottom:1px solid var(--border);
+}
+.quick-btn:last-child{border-bottom:none}
+.quick-btn:hover{background:var(--surface-2);color:var(--ink)}
+.quick-btn svg{width:13px;height:13px;fill:currentColor;flex-shrink:0;opacity:.7}
+
+.chat-main{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);
+  overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.chat-head{
+  padding:12px 18px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;flex-shrink:0;
+}
+.chat-bot-icon{width:34px;height:34px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;}
+.chat-bot-icon svg{width:18px;height:18px}
+.chat-bot-name{font-size:14px;font-weight:700;line-height:1.2}
+.chat-bot-status{font-size:10px;color:var(--green);display:flex;align-items:center;gap:4px}
+.chat-bot-status::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--green);display:block}
+.chat-msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.msg{display:flex;gap:9px;max-width:82%}
+.msg-user{align-self:flex-end;flex-direction:row-reverse}
+.msg-bubble{padding:10px 13px;border-radius:12px;font-size:13px;line-height:1.55}
+.msg-bot .msg-bubble{background:var(--surface-2);border:1px solid var(--border);border-radius:3px 12px 12px 12px}
+.msg-user .msg-bubble{background:var(--ink);color:#fff;border-radius:12px 3px 12px 12px}
+[data-theme=dark] .msg-user .msg-bubble{background:var(--gold);color:var(--ink)}
+.msg-av{width:28px;height:28px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;margin-top:auto}
+.bot-av{background:var(--gold-bg);border:1px solid var(--gold-border)}
+.bot-av svg{width:14px;height:14px;fill:var(--gold)}
+.usr-av{background:var(--ink);font-size:9px;font-weight:800;color:#fff}
+[data-theme=dark] .usr-av{background:var(--gold);color:var(--ink)}
+.msg-time{font-size:10px;color:var(--ink-40);margin-top:3px;padding:0 3px}
+.msg-acts{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.msg-act{
+  padding:4px 9px;border-radius:6px;font-size:11px;font-weight:600;
+  background:var(--surface);border:1px solid var(--border);
+  cursor:pointer;color:var(--ink-70);transition:all var(--dur);
+}
+.msg-act:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-bg)}
+.typing-ind{display:inline-flex;align-items:center;gap:3px;padding:10px 14px;
+  background:var(--surface-2);border:1px solid var(--border);
+  border-radius:3px 12px 12px 12px}
+.typing-d{width:5px;height:5px;border-radius:50%;background:var(--ink-70);
+  animation:td .75s ease infinite}
+.typing-d:nth-child(2){animation-delay:.15s}.typing-d:nth-child(3){animation-delay:.3s}
+@keyframes td{0%,80%,100%{transform:scale(1);opacity:.4}40%{transform:scale(1.3);opacity:1}}
+.chat-foot{padding:12px 16px;border-top:1px solid var(--border);flex-shrink:0}
+.chat-input-wrap{
+  display:flex;align-items:flex-end;gap:9px;
+  background:var(--surface-2);border:1.5px solid var(--border);
+  border-radius:var(--r);padding:9px 12px;transition:border-color var(--dur);
+}
+.chat-input-wrap:focus-within{border-color:var(--gold)}
+.chat-input{flex:1;border:none;background:none;outline:none;font-size:13px;
+  color:var(--ink);resize:none;font-family:inherit;line-height:1.5;max-height:80px}
+.chat-input::placeholder{color:var(--ink-40)}
+.send-btn{
+  width:30px;height:30px;border-radius:7px;background:var(--ink);border:none;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  transition:background var(--dur);
+}
+.send-btn:hover{background:var(--gold)}
+.send-btn svg{width:14px;height:14px;fill:#fff}
+[data-theme=dark] .send-btn svg{fill:var(--ink)}
+.chat-hints{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.chat-hint{
+  padding:4px 10px;border-radius:16px;font-size:11px;font-weight:600;
+  background:var(--surface);border:1px solid var(--border);
+  color:var(--ink-70);cursor:pointer;transition:all var(--dur);
+}
+.chat-hint:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-bg)}
+
+/* ═══ DECISION TREE PANEL ═══════════════════════════════════ */
+.dt-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:16px;overflow-y:auto}
+.dt-title{font-size:11px;font-weight:700;color:var(--ink-70);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+.dt-tree{display:flex;flex-direction:column;gap:4px}
+.dt-node{
+  display:flex;align-items:flex-start;gap:8px;
+  padding:7px 10px;border-radius:7px;border:1px solid transparent;
+  font-size:11px;color:var(--ink-70);transition:all var(--dur);
+}
+.dt-node.active{background:var(--gold-bg);border-color:var(--gold-border);color:var(--gold)}
+.dt-node.resolved{background:var(--green-bg);border-color:var(--green-border);color:var(--green)}
+.dt-node svg{width:12px;height:12px;fill:currentColor;flex-shrink:0;margin-top:1px}
+.dt-node-text{line-height:1.4;font-weight:600}
+.dt-connector{width:1px;height:12px;background:var(--border);margin-left:15px}
+
+/* ═══ TICKET FORM ═══════════════════════════════════════════ */
+.ticket-layout{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:start}
+.routing-card{background:var(--ink);border-radius:var(--rl);padding:18px;color:#fff;margin-bottom:12px}
+.routing-title{font-size:10px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px}
+.rt-step{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;position:relative}
+.rt-step:not(:last-child)::after{
+  content:'';position:absolute;left:13px;top:26px;
+  width:1px;height:calc(100% + 2px);background:rgba(255,255,255,.1);
+}
+.rt-num{width:26px;height:26px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.07);color:rgba(255,255,255,.55)}
+.rt-step.done .rt-num{background:rgba(10,140,90,.2);border-color:var(--green);color:var(--green)}
+.rt-step.act .rt-num{background:rgba(201,162,39,.14);border-color:var(--gold);color:var(--gold)}
+.rt-txt{font-size:11px;color:rgba(255,255,255,.5);padding-top:5px;line-height:1.4;font-weight:500}
+.rt-step.done .rt-txt,.rt-step.act .rt-txt{color:rgba(255,255,255,.78)}
+.sla-box{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r);padding:13px}
+.sla-title{font-size:10px;font-weight:700;color:var(--ink-70);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.sla-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font-size:12px}
+.sla-row:last-child{margin-bottom:0}
+.sla-p{font-weight:600;color:var(--ink);display:flex;align-items:center;gap:6px}
+.sla-t{font-weight:700;color:var(--ink-70)}
+.p-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* Upload zone */
+.upload-zone{
+  border:2px dashed var(--border);border-radius:var(--r);
+  padding:20px;text-align:center;cursor:pointer;transition:all var(--dur);
+}
+.upload-zone:hover{border-color:var(--gold);background:var(--gold-bg)}
+.upload-zone svg{width:24px;height:24px;fill:var(--border);margin:0 auto 8px}
+.upload-zone:hover svg{fill:var(--gold)}
+.upload-title{font-size:12px;font-weight:600;color:var(--ink);margin-bottom:3px}
+.upload-sub{font-size:11px;color:var(--ink-70)}
+
+/* ═══ AUTO-RESPONSE MODAL ════════════════════════════════════ */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(13,21,32,.55);z-index:500;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.modal-overlay.show{opacity:1;pointer-events:all}
+.modal{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--rx);box-shadow:var(--shadow-lg);
+  width:460px;max-width:90vw;overflow:hidden;
+  transform:scale(.95) translateY(10px);transition:transform .2s var(--ease);
+}
+.modal-overlay.show .modal{transform:scale(1) translateY(0)}
+.modal-head{
+  background:var(--ink);padding:20px 22px;display:flex;align-items:flex-start;gap:14px;
+}
+.modal-head-icon{
+  width:44px;height:44px;border-radius:11px;background:var(--gold);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.modal-head-icon svg{width:22px;height:22px;fill:var(--ink)}
+.modal-head-title{font-size:16px;font-weight:800;color:#fff;margin-bottom:4px;letter-spacing:-.3px}
+.modal-head-sub{font-size:12px;color:rgba(255,255,255,.45)}
+.modal-body{padding:22px}
+.modal-ticket-id{
+  background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r);
+  padding:14px 16px;margin-bottom:16px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.modal-tid-label{font-size:11px;color:var(--ink-70);font-weight:600;margin-bottom:2px}
+.modal-tid-val{font-size:22px;font-weight:800;letter-spacing:-1px;color:var(--ink);font-family:var(--mono)}
+.modal-tid-badge{padding:4px 10px;border-radius:6px;background:var(--gold-bg);color:var(--gold);font-size:11px;font-weight:700;border:1px solid var(--gold-border)}
+.modal-rows{display:flex;flex-direction:column;gap:9px;margin-bottom:18px}
+.modal-row{display:flex;align-items:flex-start;gap:10px}
+.modal-row-icon{width:28px;height:28px;border-radius:7px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;margin-top:1px}
+.modal-row-icon svg{width:13px;height:13px}
+.modal-row-label{font-size:11px;color:var(--ink-70);font-weight:600;margin-bottom:1px}
+.modal-row-val{font-size:13px;font-weight:600;color:var(--ink)}
+.modal-msg{
+  background:var(--green-bg);border:1px solid var(--green-border);
+  border-radius:var(--r);padding:12px 14px;margin-bottom:18px;
+  font-size:12px;color:var(--green);line-height:1.55;font-weight:600;
+}
+.modal-foot{display:flex;gap:9px}
+
+/* ═══ STACK TABLE (Architecture page) ══════════════════════ */
+.stack-table{width:100%;border-collapse:collapse}
+.stack-table th{font-size:10px;font-weight:700;color:var(--ink-70);text-transform:uppercase;
+  letter-spacing:.5px;padding:9px 13px;border-bottom:1px solid var(--border);text-align:left}
+.stack-table td{padding:12px 13px;border-bottom:1px solid var(--border);font-size:12px;vertical-align:top}
+.stack-table tr:last-child td{border-bottom:none}
+.stack-table tr:hover td{background:var(--surface-2)}
+.tool-row{display:flex;align-items:center;gap:10px}
+.cost-tag{padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700}
+.c-free{background:var(--green-bg);color:var(--green)}
+.c-exist{background:var(--blue-bg);color:var(--blue)}
+
+/* Phase cards */
+.phase-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.phase-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:16px}
+.phase-card.now{border-color:var(--gold);background:var(--gold-bg)}
+.phase-num{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-70);margin-bottom:4px}
+.phase-card.now .phase-num{color:var(--gold)}
+.phase-name{font-size:13px;font-weight:800;margin-bottom:10px;letter-spacing:-.2px}
+.phase-items{display:flex;flex-direction:column;gap:5px}
+.phase-item{font-size:11px;color:var(--ink-70);display:flex;align-items:flex-start;gap:6px;line-height:1.4}
+.phase-item::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--ink-15);margin-top:5px;flex-shrink:0}
+.phase-card.now .phase-item{color:var(--ink)}
+.phase-card.now .phase-item::before{background:var(--gold)}
+
+/* Success metrics */
+.success-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.success-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;text-align:center;transition:all .2s}
+.success-card:hover{border-color:var(--gold);box-shadow:var(--shadow-sm)}
+.success-icon{width:36px;height:36px;border-radius:9px;margin:0 auto 9px;
+  display:flex;align-items:center;justify-content:center}
+.success-icon svg{width:17px;height:17px}
+.success-target{font-size:20px;font-weight:800;color:var(--gold);letter-spacing:-.5px;line-height:1}
+.success-desc{font-size:11px;color:var(--ink-70);margin-top:3px;line-height:1.4}
+
+/* ═══ TOAST ═════════════════════════════════════════════════ */
+.toast{
+  position:fixed;top:70px;right:20px;z-index:999;
+  background:var(--surface);border:1px solid var(--border);
+  border-left:3px solid var(--green);border-radius:var(--r);
+  padding:12px 16px;box-shadow:var(--shadow-lg);
+  display:flex;align-items:center;gap:10px;min-width:270px;
+  transform:translateX(120%);transition:transform .3s var(--ease);
+}
+.toast.show{transform:translateX(0)}
+.toast svg{width:16px;height:16px;fill:var(--green);flex-shrink:0}
+.toast-title{font-size:13px;font-weight:700;color:var(--ink)}
+.toast-msg{font-size:11px;color:var(--ink-70);margin-top:2px}
+
+/* Mobile overlay */
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:199}
+
+/* ═══ RESPONSIVE ════════════════════════════════════════════ */
+@media(max-width:960px){
+  .sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}.menu-btn{display:flex}.sb-overlay.open{display:block}
+  .g4{grid-template-columns:1fr 1fr}.g65{grid-template-columns:1fr}
+  .kb-cats{grid-template-columns:1fr 1fr}.chat-layout{flex-direction:column;height:auto}
+  .chat-aside{width:100%;flex-direction:row;gap:8px}
+  .chat-aside-card{flex:1}.ticket-layout{grid-template-columns:1fr}
+  .phase-grid{grid-template-columns:1fr 1fr}.success-grid{grid-template-columns:1fr 1fr}
+  .g2{grid-template-columns:1fr}.g3{grid-template-columns:1fr}
+  .search-wrap{display:none}.content{padding:18px 14px}
+  .topbar{padding:0 14px}
+}
+@media(max-width:600px){
+  .phase-grid{grid-template-columns:1fr}.success-grid{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}.flow-chain{flex-direction:column}
+  .flow-arr{transform:rotate(90deg)}
+}
 </style>
 </head>
 <body>
 
-<!-- ── NAV ─────────────────────────────────────────────────── -->
-<nav>
-  <div class="nav-brand">
-    <div class="nav-logo">
-      <svg viewBox="0 0 20 20"><path d="M10 2L3 7v10h5v-6h4v6h5V7L10 2z"/></svg>
-    </div>
-    <div class="nav-brand-text">
-      <span class="nav-name">AI Service Desk</span>
-      <span class="nav-sub">NAMCODEX</span>
-    </div>
-  </div>
-  <div class="nav-links">
-    <button class="nav-link" onclick="scrollTo('features')">Features</button>
-    <button class="nav-link" onclick="scrollTo('dashboard')">Dashboard</button>
-    <button class="nav-link" onclick="scrollTo('tech')">Technology</button>
-    <button class="nav-link" onclick="scrollTo('roadmap')">Roadmap</button>
-  </div>
-  <div class="nav-actions">
-    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark mode">
-      <svg id="theme-icon" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/></svg>
-    </button>
-    <button class="btn-nav-primary" onclick="scrollTo('cta')">Get Started</button>
-  </div>
-</nav>
-
-<!-- ── HERO ────────────────────────────────────────────────── -->
-<section class="hero">
-  <div class="hero-grid"></div>
-  <div class="hero-glow"></div>
-  <div class="hero-inner">
-    <div class="hero-content">
-      <div class="hero-badge">
-        <div class="hero-badge-dot"></div>
-        <span>Now Live — Internal Platform</span>
+<!-- ═══ MODAL: AUTO-RESPONSE ═══════════════════════════════ -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-head-icon">
+        <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
       </div>
-      <h1 class="hero-title">
-        One Search.<br>One Chat.<br><span class="accent">One Workplace.</span>
-      </h1>
-      <p class="hero-desc">
-        An intelligent employee self-service platform that centralises HR policies, IT knowledge, SOPs, and support requests into one enterprise-grade system.
-      </p>
-      <div class="hero-actions">
-        <button class="btn-primary" onclick="scrollTo('features')">
-          <svg viewBox="0 0 20 20" style="width:16px;height:16px;fill:currentColor"><path d="M11 3a1 1 0 100 2h2.586l-6.293 6.293a1 1 0 101.414 1.414L15 6.414V9a1 1 0 102 0V4a1 1 0 00-1-1h-5z"/><path d="M5 5a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2v-3a1 1 0 10-2 0v3H5V7h3a1 1 0 000-2H5z"/></svg>
-          Explore Features
-        </button>
-        <button class="btn-secondary" onclick="scrollTo('dashboard')">
-          <svg viewBox="0 0 20 20" style="width:16px;height:16px;fill:currentColor"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
-          View Dashboard
-        </button>
-        <button class="btn-ghost">
-          <svg viewBox="0 0 20 20" style="width:14px;height:14px;fill:currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
-          Ask HR
-        </button>
-        <button class="btn-ghost">
-          <svg viewBox="0 0 20 20" style="width:14px;height:14px;fill:currentColor"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
-          Ask IT
-        </button>
-      </div>
-      <div class="hero-stats">
-        <div class="stat">
-          <span class="stat-num">80%</span>
-          <span class="stat-label">Fewer Repeat Queries</span>
-        </div>
-        <div class="stat">
-          <span class="stat-num">4×</span>
-          <span class="stat-label">Faster Resolution</span>
-        </div>
-        <div class="stat">
-          <span class="stat-num">100%</span>
-          <span class="stat-label">No-Code / Low-Code</span>
-        </div>
+      <div>
+        <div class="modal-head-title">Request Received</div>
+        <div class="modal-head-sub">Power Automate has created and routed your ticket</div>
       </div>
     </div>
-
-    <div class="hero-visual">
-      <div class="hero-card-main">
-        <div class="hero-card-topbar">
-          <div class="topbar-brand">
-            <div class="topbar-brand-icon">
-              <svg viewBox="0 0 20 20"><path d="M10 2L3 7v10h5v-6h4v6h5V7L10 2z"/></svg>
-            </div>
-            <span class="topbar-name">AI Service Desk</span>
-          </div>
-          <div class="topbar-dots">
-            <div class="dot dot-r"></div>
-            <div class="dot dot-y"></div>
-            <div class="dot dot-g"></div>
-          </div>
-        </div>
-        <div class="hero-card-body">
-          <div class="search-bar">
-            <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
-            <span>Search knowledge base...</span>
-            <kbd class="kbd">⌘K</kbd>
-          </div>
-          <div class="quick-chips">
-            <span class="chip active">HR Policies</span>
-            <span class="chip">Leave Request</span>
-            <span class="chip">Password Reset</span>
-            <span class="chip">VPN Access</span>
-            <span class="chip">Expense Claim</span>
-          </div>
-          <div class="mini-cards">
-            <div class="mini-card">
-              <div class="mini-icon ic-blue"><svg viewBox="0 0 20 20"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg></div>
-              <div>
-                <div class="mini-card-title">HR Assistant</div>
-                <div class="mini-card-sub">Leave, Benefits, Policies</div>
-              </div>
-            </div>
-            <div class="mini-card">
-              <div class="mini-icon ic-gold"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg></div>
-              <div>
-                <div class="mini-card-title">IT Support</div>
-                <div class="mini-card-sub">M365, VPN, Devices</div>
-              </div>
-            </div>
-            <div class="mini-card">
-              <div class="mini-icon ic-green"><svg viewBox="0 0 20 20"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg></div>
-              <div>
-                <div class="mini-card-title">Knowledge Base</div>
-                <div class="mini-card-sub">SOPs, FAQs, Guides</div>
-              </div>
-            </div>
-            <div class="mini-card">
-              <div class="mini-icon ic-purple"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg></div>
-              <div>
-                <div class="mini-card-title">Smart Tickets</div>
-                <div class="mini-card-sub">Jira / Asana Auto-Create</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="floating-notif">
-        <div class="notif-icon">
-          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-        </div>
+    <div class="modal-body">
+      <div class="modal-ticket-id">
         <div>
-          <div class="notif-title">Ticket Resolved</div>
-          <div class="notif-sub">VPN Issue — IT Team · Just now</div>
+          <div class="modal-tid-label">Your Ticket ID</div>
+          <div class="modal-tid-val" id="modal-tid">#TK-1042</div>
+        </div>
+        <span class="modal-tid-badge" id="modal-status-badge">In Progress</span>
+      </div>
+      <div class="modal-rows">
+        <div class="modal-row">
+          <div class="modal-row-icon" style="background:var(--blue-bg)">
+            <svg viewBox="0 0 20 20" style="fill:var(--blue)"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>
+          </div>
+          <div><div class="modal-row-label">Assigned To</div><div class="modal-row-val" id="modal-team">IT Support Team</div></div>
+        </div>
+        <div class="modal-row">
+          <div class="modal-row-icon" style="background:var(--gold-bg)">
+            <svg viewBox="0 0 20 20" style="fill:var(--gold)"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>
+          </div>
+          <div><div class="modal-row-label">Estimated Response</div><div class="modal-row-val" id="modal-eta">Within 4 hours</div></div>
+        </div>
+        <div class="modal-row">
+          <div class="modal-row-icon" style="background:var(--green-bg)">
+            <svg viewBox="0 0 20 20" style="fill:var(--green)"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
+          </div>
+          <div><div class="modal-row-label">Notification sent to</div><div class="modal-row-val" id="modal-notify">Teams channel + Email</div></div>
+        </div>
+        <div class="modal-row">
+          <div class="modal-row-icon" style="background:var(--purple-bg)">
+            <svg viewBox="0 0 20 20" style="fill:var(--purple)"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>
+          </div>
+          <div><div class="modal-row-label">Logged in</div><div class="modal-row-val" id="modal-tool">Microsoft Lists + Jira</div></div>
+        </div>
+      </div>
+      <div class="modal-msg">
+        A confirmation has been sent to your company email. You can track the status of this ticket at any time from the Dashboard.
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-gold w-full" onclick="closeModal()">
+          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+          Done — Track my request
+        </button>
+        <button class="btn btn-ghost" onclick="closeModal()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+  <div><div class="toast-title" id="toast-title">Done</div><div class="toast-msg" id="toast-msg"></div></div>
+</div>
+
+<!-- SIDEBAR OVERLAY -->
+<div class="sb-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
+
+<div class="shell">
+
+<!-- ═══ SIDEBAR ═══════════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-head">
+    <div class="sb-logo">
+      <div class="sb-logo-mark">
+        <!-- Logo: stylised building/grid mark -->
+        <svg viewBox="0 0 20 20">
+          <path d="M10 2L3 7v10h4v-5h6v5h4V7L10 2z"/>
+        </svg>
+      </div>
+      <div class="sb-logo-text">
+        <span class="sb-logo-name">Service Desk</span>
+        <span class="sb-logo-sub">NAMCODEX</span>
+      </div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">
+      <div class="sb-section-label">Overview</div>
+      <button class="sb-item active" onclick="nav('dashboard',this)">
+        <!-- Dashboard icon -->
+        <svg viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+        Dashboard
+      </button>
+      <button class="sb-item" onclick="nav('kb',this)">
+        <!-- Book icon -->
+        <svg viewBox="0 0 20 20"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg>
+        Knowledge Base
+      </button>
+    </div>
+    <div class="sb-section">
+      <div class="sb-section-label">Self-Service</div>
+      <button class="sb-item" onclick="nav('ask-hr',this)">
+        <!-- People icon -->
+        <svg viewBox="0 0 20 20"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>
+        Ask HR
+      </button>
+      <button class="sb-item" onclick="nav('ask-it',this)">
+        <!-- Lightning icon -->
+        <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
+        Ask IT
+      </button>
+      <button class="sb-item" onclick="nav('ticket',this)">
+        <!-- Ticket icon -->
+        <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg>
+        Submit Request
+        <span class="sb-badge">3</span>
+      </button>
+    </div>
+    <div class="sb-section">
+      <div class="sb-section-label">Architecture</div>
+      <button class="sb-item" onclick="nav('automate',this)">
+        <!-- Cog/flow icon -->
+        <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>
+        Power Automate Flows
+      </button>
+      <button class="sb-item" onclick="nav('blueprint',this)">
+        <!-- List/doc icon -->
+        <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h6a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/></svg>
+        Architecture Blueprint
+      </button>
+    </div>
+  </nav>
+  <div class="sb-foot">
+    <div class="sb-user">
+      <div class="sb-avatar">NM</div>
+      <div><div class="sb-user-name">Nafidah Mauna</div><div class="sb-user-role">IT Support Specialist</div></div>
+      <button class="theme-btn" onclick="toggleTheme()">
+        <svg id="theme-ic" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/></svg>
+      </button>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ════════════════════════════════════════════════ -->
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" onclick="openSidebar()">
+        <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/></svg>
+      </button>
+      <span class="topbar-title" id="tb-title">Dashboard</span>
+    </div>
+    <div class="topbar-right">
+      <div class="search-wrap">
+        <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+        <input placeholder="Search knowledge base…"/>
+      </div>
+      <div class="icon-btn">
+        <svg viewBox="0 0 20 20"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/></svg>
+        <span class="notif-pip"></span>
+      </div>
+      <div class="icon-btn">
+        <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <div class="content">
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE: DASHBOARD
+══════════════════════════════════════════════════════════ -->
+<div class="page active" id="page-dashboard">
+  <div class="ph">
+    <div class="ph-eye">Operations Overview</div>
+    <h1 class="ph-title">Good morning, Nafidah</h1>
+    <p class="ph-desc">Service desk overview · Sunday 29 June 2025 · All systems operational</p>
+  </div>
+
+  <!-- KPIs -->
+  <div class="g4 mb16">
+    <div class="kpi">
+      <div class="kpi-top">
+        <div class="kpi-icon" style="background:var(--blue-bg)">
+          <svg viewBox="0 0 20 20" style="fill:var(--blue)"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/></svg>
+        </div>
+        <span class="kpi-trend tr-up">↑ 18%</span>
+      </div>
+      <div class="kpi-val">312</div>
+      <div class="kpi-label">Total Requests This Month</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top">
+        <div class="kpi-icon" style="background:var(--amber-bg)">
+          <svg viewBox="0 0 20 20" style="fill:var(--amber)"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>
+        </div>
+        <span class="kpi-trend tr-dn">↓ 31%</span>
+      </div>
+      <div class="kpi-val">24</div>
+      <div class="kpi-label">Open Tickets</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top">
+        <div class="kpi-icon" style="background:var(--green-bg)">
+          <svg viewBox="0 0 20 20" style="fill:var(--green)"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+        </div>
+        <span class="kpi-trend tr-up">↑ On target</span>
+      </div>
+      <div class="kpi-val">288</div>
+      <div class="kpi-label">Resolved This Month</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top">
+        <div class="kpi-icon" style="background:var(--gold-bg)">
+          <svg viewBox="0 0 20 20" style="fill:var(--gold)"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
+        </div>
+        <span class="kpi-trend tr-up">↑ SLA: 4h</span>
+      </div>
+      <div class="kpi-val">2.4h</div>
+      <div class="kpi-label">Avg. Resolution Time</div>
+    </div>
+  </div>
+
+  <div class="g65">
+    <!-- Ticket table -->
+    <div class="card">
+      <div class="card-head">
+        <div><div class="card-title">Open Requests</div><div class="card-sub">24 active · newest first</div></div>
+        <button class="btn btn-sm btn-gold" onclick="nav('ticket',document.querySelector('[onclick*=ticket]'))">
+          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+          New Request
+        </button>
+      </div>
+      <div class="t-wrap">
+        <table class="dt">
+          <thead><tr><th>ID</th><th>Title</th><th>Type</th><th>Priority</th><th>Status</th><th>Age</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="t-id">#TK-0089</span></td>
+              <td><span class="t-title">Outlook not syncing after password change</span></td>
+              <td><span class="tag t-gold">IT</span></td>
+              <td><span class="tag t-red">High</span></td>
+              <td><span class="badge b-prog"><span class="badge-dot"></span>In Progress</span></td>
+              <td class="txt-sm txt-muted">2h</td>
+            </tr>
+            <tr>
+              <td><span class="t-id">#TK-0088</span></td>
+              <td><span class="t-title">Annual leave balance discrepancy Q2</span></td>
+              <td><span class="tag t-blue">HR</span></td>
+              <td><span class="tag">Medium</span></td>
+              <td><span class="badge b-open"><span class="badge-dot"></span>Open</span></td>
+              <td class="txt-sm txt-muted">4h</td>
+            </tr>
+            <tr>
+              <td><span class="t-id">#TK-0087</span></td>
+              <td><span class="t-title">VPN not connecting from home</span></td>
+              <td><span class="tag t-gold">IT</span></td>
+              <td><span class="tag t-red">High</span></td>
+              <td><span class="badge b-done"><span class="badge-dot"></span>Resolved</span></td>
+              <td class="txt-sm txt-muted">6h</td>
+            </tr>
+            <tr>
+              <td><span class="t-id">#TK-0086</span></td>
+              <td><span class="t-title">New laptop setup — M365 activation</span></td>
+              <td><span class="tag t-gold">IT</span></td>
+              <td><span class="tag">Low</span></td>
+              <td><span class="badge b-done"><span class="badge-dot"></span>Resolved</span></td>
+              <td class="txt-sm txt-muted">1d</td>
+            </tr>
+            <tr>
+              <td><span class="t-id">#TK-0085</span></td>
+              <td><span class="t-title">Expense claim stuck in approval since May</span></td>
+              <td><span class="tag t-blue">HR</span></td>
+              <td><span class="tag">Medium</span></td>
+              <td><span class="badge b-esc"><span class="badge-dot"></span>Escalated</span></td>
+              <td class="txt-sm txt-muted">2d</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Sidebar right -->
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><div class="card-title">Top Issues This Week</div></div>
+        <div class="card-body">
+          <div class="bar-row"><div class="bar-meta"><span class="bar-name">Password Reset</span><span class="bar-val">42</span></div><div class="bar-track"><div class="bar-fill" style="width:86%;background:var(--gold)"></div></div></div>
+          <div class="bar-row"><div class="bar-meta"><span class="bar-name">Annual Leave Query</span><span class="bar-val">31</span></div><div class="bar-track"><div class="bar-fill" style="width:63%;background:var(--blue)"></div></div></div>
+          <div class="bar-row"><div class="bar-meta"><span class="bar-name">VPN Troubleshooting</span><span class="bar-val">28</span></div><div class="bar-track"><div class="bar-fill" style="width:57%;background:var(--purple)"></div></div></div>
+          <div class="bar-row"><div class="bar-meta"><span class="bar-name">Expense Claims</span><span class="bar-val">19</span></div><div class="bar-track"><div class="bar-fill" style="width:38%;background:var(--teal)"></div></div></div>
+          <div class="bar-row"><div class="bar-meta"><span class="bar-name">M365 / Teams</span><span class="bar-val">16</span></div><div class="bar-track"><div class="bar-fill" style="width:32%;background:var(--green)"></div></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">Recent Activity</div></div>
+        <div class="card-body" style="padding:12px 16px">
+          <div class="act-feed">
+            <div class="act-item">
+              <div class="act-icon" style="background:var(--green-bg)"><svg viewBox="0 0 20 20" style="fill:var(--green)"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg></div>
+              <div><div class="act-text"><b>#TK-0087</b> resolved by IT team</div><div class="act-time">10 min ago</div></div>
+            </div>
+            <div class="act-item">
+              <div class="act-icon" style="background:var(--blue-bg)"><svg viewBox="0 0 20 20" style="fill:var(--blue)"><path d="M8 9a3 3 0 100-6 3 3 0 000 6zM8 11a6 6 0 016 6H2a6 6 0 016-6zM16 7a1 1 0 10-2 0v1h-1a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V7z"/></svg></div>
+              <div><div class="act-text">New onboarding request — <b>Ahmed Al Marzooqi</b></div><div class="act-time">1 hour ago</div></div>
+            </div>
+            <div class="act-item">
+              <div class="act-icon" style="background:var(--gold-bg)"><svg viewBox="0 0 20 20" style="fill:var(--gold)"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg></div>
+              <div><div class="act-text">KB article updated: <b>Expense Claim Guide 2025</b></div><div class="act-time">3 hours ago</div></div>
+            </div>
+            <div class="act-item">
+              <div class="act-icon" style="background:var(--red-bg)"><svg viewBox="0 0 20 20" style="fill:var(--red)"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg></div>
+              <div><div class="act-text"><b>#TK-0085</b> auto-escalated after 48h SLA breach</div><div class="act-time">Yesterday 14:22</div></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </div>
-</section>
+</div>
 
-<!-- ── FEATURES ─────────────────────────────────────────────── -->
-<section class="section" id="features">
-  <div class="section-inner">
-    <div class="section-header">
-      <div class="section-eyebrow">Core Modules</div>
-      <h2 class="section-title">Everything your workforce needs,<br>in one place.</h2>
-      <p class="section-desc">Five integrated modules cover every employee support need — from HR policy lookups to automated IT ticketing.</p>
+<!-- ══════════════════════════════════════════════════════════
+     PAGE: KNOWLEDGE BASE
+══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-kb">
+  <div class="ph"><div class="ph-eye">Self-Service</div><h1 class="ph-title">Knowledge Base</h1><p class="ph-desc">Search HR policies, IT guides, SOPs and FAQs — all connected to live Notion pages.</p></div>
+
+  <div class="kb-hero">
+    <div class="kb-hero-title">What can we help you find?</div>
+    <div class="kb-hero-sub">Search across all HR policies, IT troubleshooting guides, SOPs and FAQs</div>
+    <div class="kb-search">
+      <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+      <input id="kb-input" placeholder="e.g. annual leave, password reset, VPN…" onkeydown="if(event.key==='Enter')kbSearch()"/>
+      <button class="kb-search-btn" onclick="kbSearch()">Search</button>
     </div>
-    <div class="features-grid">
+    <div class="kb-stats">
+      <div><div class="kb-stat-num">148</div><div class="kb-stat-label">Articles</div></div>
+      <div><div class="kb-stat-num">12</div><div class="kb-stat-label">Categories</div></div>
+      <div><div class="kb-stat-num">94%</div><div class="kb-stat-label">Helpful rating</div></div>
+    </div>
+  </div>
 
-      <div class="feature-card">
-        <div class="feature-icon-wrap ic-blue">
-          <svg viewBox="0 0 20 20"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>
-        </div>
-        <h3 class="feature-title">HR Assistant</h3>
-        <p class="feature-desc">Instant answers for every HR question — leave policies, visa renewals, expense claims, and employee handbooks, available 24/7 without waiting for a reply.</p>
-        <div class="feature-tags">
-          <span class="tag">Leave Policy</span>
-          <span class="tag">Annual Leave</span>
-          <span class="tag">Visa Renewal</span>
-          <span class="tag">Expense Claims</span>
-          <span class="tag">Benefits</span>
-          <span class="tag">Company Policies</span>
-        </div>
-        <button class="feature-link">
-          Explore HR Resources
-          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-        </button>
+  <div class="kb-cats">
+    <!-- Each card → simulates clicking through to Notion filtered view -->
+    <div class="kb-cat" onclick="openKbCat('HR Policies — Leave, Benefits, Visa, Expenses')">
+      <div class="kb-cat-icon" style="background:var(--blue-bg)"><svg viewBox="0 0 20 20" style="fill:var(--blue)"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg></div>
+      <div class="kb-cat-title">HR Policies</div>
+      <div class="kb-cat-count">38 articles · Leave, Benefits, Expenses</div>
+      <div class="kb-cat-arr"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></div>
+    </div>
+    <div class="kb-cat" onclick="openKbCat('IT Support — Microsoft 365, VPN, Devices, Printers')">
+      <div class="kb-cat-icon" style="background:var(--gold-bg)"><svg viewBox="0 0 20 20" style="fill:var(--gold)"><path fill-rule="evenodd" d="M3 5a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2h-2.22l.123.489.804.804A1 1 0 0113 18H7a1 1 0 01-.707-1.707l.804-.804L7.22 15H5a2 2 0 01-2-2V5zm5.771 7H5V5h10v7H8.771z" clip-rule="evenodd"/></svg></div>
+      <div class="kb-cat-title">IT Support Guides</div>
+      <div class="kb-cat-count">52 articles · M365, VPN, Devices</div>
+      <div class="kb-cat-arr"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></div>
+    </div>
+    <div class="kb-cat" onclick="openKbCat('Standard Operating Procedures')">
+      <div class="kb-cat-icon" style="background:var(--green-bg)"><svg viewBox="0 0 20 20" style="fill:var(--green)"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/></svg></div>
+      <div class="kb-cat-title">SOPs &amp; Processes</div>
+      <div class="kb-cat-count">24 articles · Standard procedures</div>
+      <div class="kb-cat-arr"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></div>
+    </div>
+    <div class="kb-cat" onclick="openKbCat('Employee Onboarding — New Hire Checklists &amp; Guides')">
+      <div class="kb-cat-icon" style="background:var(--purple-bg)"><svg viewBox="0 0 20 20" style="fill:var(--purple)"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"/></svg></div>
+      <div class="kb-cat-title">Onboarding</div>
+      <div class="kb-cat-count">18 articles · New hire guides</div>
+      <div class="kb-cat-arr"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></div>
+    </div>
+    <div class="kb-cat" onclick="openKbCat('Frequently Asked Questions')">
+      <div class="kb-cat-icon" style="background:var(--teal-bg)"><svg viewBox="0 0 20 20" style="fill:var(--teal)"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg></div>
+      <div class="kb-cat-title">FAQs</div>
+      <div class="kb-cat-count">16 articles · Common questions</div>
+      <div class="kb-cat-arr"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></div>
+    </div>
+    <div class="kb-cat" onclick="openKbCat('Troubleshooting Guides — Step-by-step diagnostics')">
+      <div class="kb-cat-icon" style="background:var(--amber-bg)"><svg viewBox="0 0 20 20" style="fill:var(--amber)"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg></div>
+      <div class="kb-cat-title">Troubleshooting</div>
+      <div class="kb-cat-count">20 articles · Step-by-step fixes</div>
+      <div class="kb-cat-arr"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="card-title">Most Viewed Articles</div><div class="card-sub">This month · sorted by employee views</div></div>
+    <div class="card-body" style="padding:0 18px">
+      <div class="kb-art-row" onclick="openKbArticle('How to reset your Microsoft 365 password')">
+        <div class="kb-art-icon" style="background:var(--gold-bg)"><svg viewBox="0 0 20 20" style="fill:var(--gold)"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg></div>
+        <div style="flex:1;min-width:0"><div class="kb-art-title">How to reset your Microsoft 365 password</div><div class="kb-art-meta"><span class="tag t-gold" style="font-size:10px">IT</span><span class="kb-art-views flex aic gap8"><svg viewBox="0 0 20 20"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg>1,204</span></div></div>
+        <span class="kb-helpful">98% helpful</span>
       </div>
-
-      <div class="feature-card">
-        <div class="feature-icon-wrap ic-gold">
-          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
-        </div>
-        <h3 class="feature-title">IT Support Centre</h3>
-        <p class="feature-desc">Self-service guides for the most common IT issues — Microsoft 365, Outlook, Teams, VPN, password resets, printers, and device setup — all in one searchable hub.</p>
-        <div class="feature-tags">
-          <span class="tag">Microsoft 365</span>
-          <span class="tag">Outlook</span>
-          <span class="tag">Teams</span>
-          <span class="tag">VPN</span>
-          <span class="tag">Password Reset</span>
-          <span class="tag">Printers</span>
-        </div>
-        <button class="feature-link">
-          Open IT Guide
-          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-        </button>
+      <div class="kb-art-row" onclick="openKbArticle('Annual leave policy and how to apply')">
+        <div class="kb-art-icon" style="background:var(--blue-bg)"><svg viewBox="0 0 20 20" style="fill:var(--blue)"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg></div>
+        <div style="flex:1;min-width:0"><div class="kb-art-title">Annual leave policy and how to apply</div><div class="kb-art-meta"><span class="tag t-blue" style="font-size:10px">HR</span><span class="kb-art-views flex aic gap8"><svg viewBox="0 0 20 20"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg>987</span></div></div>
+        <span class="kb-helpful">95% helpful</span>
       </div>
-
-      <div class="feature-card">
-        <div class="feature-icon-wrap ic-green">
-          <svg viewBox="0 0 20 20"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg>
-        </div>
-        <h3 class="feature-title">Knowledge Base</h3>
-        <p class="feature-desc">A centralised documentation hub powered by Notion. Every SOP, policy, FAQ, training guide, and onboarding document — searchable, organised, and always up to date.</p>
-        <div class="feature-tags">
-          <span class="tag">SOPs</span>
-          <span class="tag">Policies</span>
-          <span class="tag">FAQs</span>
-          <span class="tag">Training Guides</span>
-          <span class="tag">Onboarding</span>
-          <span class="tag">Notion-Powered</span>
-        </div>
-        <button class="feature-link">
-          Browse Knowledge Base
-          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-        </button>
+      <div class="kb-art-row" onclick="openKbArticle('VPN setup and connection guide')">
+        <div class="kb-art-icon" style="background:var(--purple-bg)"><svg viewBox="0 0 20 20" style="fill:var(--purple)"><path fill-rule="evenodd" d="M3 5a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2h-2.22l.123.489.804.804A1 1 0 0113 18H7a1 1 0 01-.707-1.707l.804-.804L7.22 15H5a2 2 0 01-2-2V5zm5.771 7H5V5h10v7H8.771z" clip-rule="evenodd"/></svg></div>
+        <div style="flex:1;min-width:0"><div class="kb-art-title">VPN setup and connection guide (Windows &amp; Mac)</div><div class="kb-art-meta"><span class="tag t-gold" style="font-size:10px">IT</span><span class="kb-art-views flex aic gap8"><svg viewBox="0 0 20 20"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg>841</span></div></div>
+        <span class="kb-helpful">91% helpful</span>
       </div>
+      <div class="kb-art-row" onclick="openKbArticle('How to submit an expense claim')">
+        <div class="kb-art-icon" style="background:var(--green-bg)"><svg viewBox="0 0 20 20" style="fill:var(--green)"><path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z"/><path fill-rule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clip-rule="evenodd"/></svg></div>
+        <div style="flex:1;min-width:0"><div class="kb-art-title">How to submit an expense claim — step by step</div><div class="kb-art-meta"><span class="tag t-blue" style="font-size:10px">HR</span><span class="kb-art-views flex aic gap8"><svg viewBox="0 0 20 20"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg>612</span></div></div>
+        <span class="kb-helpful">89% helpful</span>
+      </div>
+    </div>
+    <div style="padding:12px 18px;border-top:1px solid var(--border)">
+      <button class="btn btn-ghost btn-sm">Browse all 148 articles</button>
+    </div>
+  </div>
+</div>
 
-      <div class="feature-card">
-        <div class="feature-icon-wrap ic-purple">
+<!-- ══════════════════════════════════════════════════════════
+     PAGE: ASK HR
+══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-ask-hr">
+  <div class="ph"><div class="ph-eye">HR Self-Service</div><h1 class="ph-title">Ask HR</h1><p class="ph-desc">The system checks the knowledge base first. If no article matches, it creates a ticket automatically.</p></div>
+  <div class="chat-layout">
+    <div class="chat-aside">
+      <div class="chat-aside-card">
+        <div class="chat-aside-head">Common HR Topics</div>
+        <button class="quick-btn" onclick="sendMsg('hr','How many days of annual leave do I get?')">
           <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg>
-        </div>
-        <h3 class="feature-title">Smart Ticketing</h3>
-        <p class="feature-desc">When the knowledge base doesn't have an answer, the system automatically creates a support request in Jira or Asana and sends an instant notification to the right team.</p>
-        <div class="feature-tags">
-          <span class="tag">Jira</span>
-          <span class="tag">Asana</span>
-          <span class="tag">Microsoft Lists</span>
-          <span class="tag">Auto-Create</span>
-          <span class="tag">Instant Alerts</span>
-        </div>
-        <button class="feature-link">
-          Create Ticket
-          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          Annual Leave
+        </button>
+        <button class="quick-btn" onclick="sendMsg('hr','How do I submit an expense claim?')">
+          <svg viewBox="0 0 20 20"><path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z"/><path fill-rule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9z" clip-rule="evenodd"/></svg>
+          Expense Claims
+        </button>
+        <button class="quick-btn" onclick="sendMsg('hr','What is the visa renewal process?')">
+          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 00-1 1v1a1 1 0 002 0V3a1 1 0 00-1-1zM4 4h3a3 3 0 006 0h3a2 2 0 012 2v9a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2z" clip-rule="evenodd"/></svg>
+          Visa Renewal
+        </button>
+        <button class="quick-btn" onclick="sendMsg('hr','What are my employee benefits?')">
+          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/></svg>
+          Benefits
+        </button>
+        <button class="quick-btn" onclick="sendMsg('hr','How do I request sick leave?')">
+          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-1-9v2a1 1 0 002 0V9a1 1 0 00-2 0zm1-5a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd"/></svg>
+          Sick Leave
+        </button>
+        <button class="quick-btn" onclick="sendMsg('hr','What is the remote work policy?')">
+          <svg viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+          Remote Work
         </button>
       </div>
-
-      <div class="feature-card" style="grid-column: span 2;">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;">
+      <!-- Decision tree live view -->
+      <div class="dt-panel" id="hr-dt-panel">
+        <div class="dt-title">Automation Flow</div>
+        <div class="dt-tree" id="hr-dt-tree">
+          <div class="dt-node" id="hr-dt-1">
+            <svg viewBox="0 0 20 20"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span class="dt-node-text">Employee asks question</span>
+          </div>
+          <div class="dt-connector"></div>
+          <div class="dt-node" id="hr-dt-2">
+            <svg viewBox="0 0 20 20"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg>
+            <span class="dt-node-text">Check Notion Knowledge Base</span>
+          </div>
+          <div class="dt-connector"></div>
+          <div class="dt-node" id="hr-dt-3">
+            <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+            <span class="dt-node-text">Article found → Send to employee</span>
+          </div>
+          <div class="dt-connector"></div>
+          <div class="dt-node" id="hr-dt-4">
+            <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg>
+            <span class="dt-node-text">No match → Create Asana ticket</span>
+          </div>
+          <div class="dt-connector"></div>
+          <div class="dt-node" id="hr-dt-5">
+            <svg viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
+            <span class="dt-node-text">Notify HR team via Teams</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="chat-main">
+      <div class="chat-head">
+        <div class="chat-bot-icon" style="background:var(--blue-bg)">
+          <svg viewBox="0 0 20 20" style="fill:var(--blue)"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>
+        </div>
+        <div class="chat-head-info" style="flex:1">
+          <div class="chat-bot-name">HR Assistant</div>
+          <div class="chat-bot-status">Knowledge Base + Power Automate</div>
+        </div>
+        <button class="btn btn-sm btn-ghost" onclick="nav('ticket',document.querySelector('[onclick*=ticket]'))">
+          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+          Raise Ticket
+        </button>
+      </div>
+      <div class="chat-msgs" id="hr-msgs">
+        <div class="msg">
+          <div class="msg-av bot-av"><svg viewBox="0 0 20 20" style="fill:var(--gold)"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg></div>
           <div>
-            <div class="feature-icon-wrap ic-indigo">
-              <svg viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
-            </div>
-            <h3 class="feature-title">Manager Dashboard</h3>
-            <p class="feature-desc">A real-time operations overview giving managers full visibility into ticket volume, team workload, resolution performance, and the knowledge articles employees rely on most.</p>
-            <div class="feature-tags">
-              <span class="tag">Total Requests</span>
-              <span class="tag">Open Tickets</span>
-              <span class="tag">Resolution Time</span>
-              <span class="tag">Dept. Workload</span>
-              <span class="tag">Top Articles</span>
-            </div>
-            <button class="feature-link">
-              Access Dashboard
-              <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-            </button>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <div class="kpi" style="border-color:var(--border);">
-              <div class="kpi-label">Open Tickets</div>
-              <div class="kpi-value">24</div>
-              <div class="kpi-delta delta-down">↓ 12% this week</div>
-            </div>
-            <div class="kpi" style="border-color:var(--border);">
-              <div class="kpi-label">Resolved Today</div>
-              <div class="kpi-value">37</div>
-              <div class="kpi-delta delta-up">↑ 8% vs avg</div>
-            </div>
-            <div class="kpi" style="border-color:var(--border);">
-              <div class="kpi-label">Avg. Resolution</div>
-              <div class="kpi-value">2.4<span style="font-size:14px;font-weight:600;color:var(--text-mute)">h</span></div>
-              <div class="kpi-delta delta-up">↑ Faster than SLA</div>
-            </div>
-            <div class="kpi" style="border-color:var(--border);">
-              <div class="kpi-label">KB Articles</div>
-              <div class="kpi-value">148</div>
-              <div class="kpi-delta delta-neu">→ 6 added this month</div>
+            <div class="msg-bubble">Hello Nafidah. I'm connected to the HR knowledge base and Power Automate. Ask me any HR question — I'll find the relevant policy instantly, or create a ticket automatically if I can't.<br><br>What do you need help with?</div>
+            <div class="msg-time" style="color:var(--ink-40);font-size:10px;margin-top:4px">Now</div>
+            <div class="msg-acts">
+              <button class="msg-act" onclick="sendMsg('hr','Annual leave policy')">Annual leave</button>
+              <button class="msg-act" onclick="sendMsg('hr','Expense claim process')">Expenses</button>
+              <button class="msg-act" onclick="sendMsg('hr','Benefits')">Benefits</button>
             </div>
           </div>
         </div>
       </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- ── DASHBOARD PREVIEW ─────────────────────────────────────── -->
-<section class="section" id="dashboard" style="background:var(--gray-50);">
-  <div class="section-inner" style="background:var(--gray-50);">
-    <div class="section-header">
-      <div class="section-eyebrow">Live View</div>
-      <h2 class="section-title">Your operations at a glance.</h2>
-      <p class="section-desc">The manager dashboard gives your team real-time insight into every request, ticket, and knowledge article — no spreadsheets required.</p>
-    </div>
-    <div class="dashboard-preview">
-      <div class="dash-topbar">
-        <div class="dash-title">
-          <svg viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
-          Operations Dashboard · June 2025
+      <div class="chat-foot">
+        <div class="chat-input-wrap">
+          <textarea class="chat-input" id="hr-input" placeholder="Ask about leave, expenses, benefits, visa…" rows="1"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg('hr')}"></textarea>
+          <button class="send-btn" onclick="sendMsg('hr')">
+            <svg viewBox="0 0 20 20"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/></svg>
+          </button>
         </div>
-        <div class="dash-badges">
-          <span class="badge badge-gold">NAMCODEX Platform</span>
-          <span class="badge badge-green">● Live</span>
-        </div>
-      </div>
-      <div class="dash-body">
-        <div class="dash-kpis">
-          <div class="kpi">
-            <div class="kpi-label">Total Requests</div>
-            <div class="kpi-value">312</div>
-            <div class="kpi-delta delta-up">↑ 18% vs last month</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">Open Tickets</div>
-            <div class="kpi-value">24</div>
-            <div class="kpi-delta delta-down">↓ 31% vs last week</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">Completed Today</div>
-            <div class="kpi-value">37</div>
-            <div class="kpi-delta delta-up">↑ Above target</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">Avg. Resolution</div>
-            <div class="kpi-value" style="font-size:22px;">2.4h</div>
-            <div class="kpi-delta delta-up">↑ SLA: 4h target</div>
-          </div>
-        </div>
-        <div class="dash-lower">
-          <div class="dash-panel">
-            <div class="dash-panel-title">Recent Tickets</div>
-            <div class="ticket-row">
-              <div class="ticket-status st-prog"></div>
-              <div class="ticket-id">#TK-0089</div>
-              <div class="ticket-title">Outlook not syncing after password change</div>
-              <div class="ticket-dept">IT</div>
-            </div>
-            <div class="ticket-row">
-              <div class="ticket-status st-open"></div>
-              <div class="ticket-id">#TK-0088</div>
-              <div class="ticket-title">Annual leave balance discrepancy</div>
-              <div class="ticket-dept">HR</div>
-            </div>
-            <div class="ticket-row">
-              <div class="ticket-status st-done"></div>
-              <div class="ticket-id">#TK-0087</div>
-              <div class="ticket-title">VPN access request for remote work</div>
-              <div class="ticket-dept">IT</div>
-            </div>
-            <div class="ticket-row">
-              <div class="ticket-status st-done"></div>
-              <div class="ticket-id">#TK-0086</div>
-              <div class="ticket-title">New laptop setup and M365 activation</div>
-              <div class="ticket-dept">IT</div>
-            </div>
-            <div class="ticket-row">
-              <div class="ticket-status st-open"></div>
-              <div class="ticket-id">#TK-0085</div>
-              <div class="ticket-title">Expense claim approval delay query</div>
-              <div class="ticket-dept">HR</div>
-            </div>
-          </div>
-          <div class="dash-panel">
-            <div class="dash-panel-title">Most Viewed Articles</div>
-            <div class="faq-row">
-              <div class="faq-q">How to reset my Microsoft 365 password</div>
-              <div class="faq-views">1,204 views</div>
-            </div>
-            <div class="faq-row">
-              <div class="faq-q">Annual leave request process</div>
-              <div class="faq-views">987 views</div>
-            </div>
-            <div class="faq-row">
-              <div class="faq-q">How to connect to VPN from home</div>
-              <div class="faq-views">841 views</div>
-            </div>
-            <div class="faq-row">
-              <div class="faq-q">Expense claim submission guide</div>
-              <div class="faq-views">612 views</div>
-            </div>
-            <div class="faq-row">
-              <div class="faq-q">Visa renewal checklist and timeline</div>
-              <div class="faq-views">543 views</div>
-            </div>
-          </div>
+        <div class="chat-hints">
+          <span class="chat-hint" onclick="sendMsg('hr','How many annual leave days do I have?')">Leave days</span>
+          <span class="chat-hint" onclick="sendMsg('hr','Expense claim monthly limit')">Expense limits</span>
+          <span class="chat-hint" onclick="sendMsg('hr','Remote work policy')">Remote work</span>
+          <span class="chat-hint" onclick="sendMsg('hr','Probation period policy')">Probation</span>
+          <span class="chat-hint" onclick="sendMsg('hr','Visa renewal documents')">Visa docs</span>
         </div>
       </div>
     </div>
   </div>
-</section>
+</div>
 
-<!-- ── TECH STACK ────────────────────────────────────────────── -->
-<section class="section tech-section" id="tech">
-  <div class="section-inner">
-    <div class="section-header">
-      <div class="section-eyebrow">Technology Stack</div>
-      <h2 class="section-title">Built on tools your team already uses.</h2>
-      <p class="section-desc">No expensive enterprise software. The entire platform is built on no-code and low-code tools that integrate with your existing Microsoft 365 environment.</p>
-    </div>
-    <div class="tech-grid">
-      <div class="tech-card">
-        <div class="tech-logo" style="background:rgba(0,120,212,.12);">🔷</div>
-        <div><div class="tech-name">Microsoft Teams</div><div class="tech-role">Employee Interface</div></div>
+<!-- ══════════════════════════════════════════════════════════
+     PAGE: ASK IT
+══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-ask-it">
+  <div class="ph"><div class="ph-eye">IT Self-Service</div><h1 class="ph-title">Ask IT</h1><p class="ph-desc">Decision-tree troubleshooting powered by conditional logic. If the guide doesn't resolve your issue, a Jira ticket is created automatically.</p></div>
+  <div class="chat-layout">
+    <div class="chat-aside">
+      <div class="chat-aside-card">
+        <div class="chat-aside-head">Common IT Issues</div>
+        <button class="quick-btn" onclick="sendMsg('it','How do I reset my Microsoft 365 password?')">
+          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
+          Password Reset
+        </button>
+        <button class="quick-btn" onclick="sendMsg('it','My Outlook is not syncing')">
+          <svg viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
+          Outlook Issues
+        </button>
+        <button class="quick-btn" onclick="sendMsg('it','VPN not working from home')">
+          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 5a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2h-2.22l.123.489.804.804A1 1 0 0113 18H7a1 1 0 01-.707-1.707l.804-.804L7.22 15H5a2 2 0 01-2-2V5zm5.771 7H5V5h10v7H8.771z" clip-rule="evenodd"/></svg>
+          VPN Connection
+        </button>
+        <button class="quick-btn" onclick="sendMsg('it','Printer is offline or not connecting')">
+          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a1 1 0 001 1h8a1 1 0 001-1v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a1 1 0 00-1-1H6a1 1 0 00-1 1zm2 0h6v3H7V4zm-1 9v-2h8v2H6zm7-6a1 1 0 110 2 1 1 0 010-2z" clip-rule="evenodd"/></svg>
+          Printer Help
+        </button>
+        <button class="quick-btn" onclick="sendMsg('it','Microsoft Teams is not working')">
+          <svg viewBox="0 0 20 20"><path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z"/><path d="M15 7v2a4 4 0 01-4 4H9.828l-1.766 1.767c.28.149.599.233.938.233h2l3 3v-3h2a2 2 0 002-2V9a2 2 0 00-2-2h-1z"/></svg>
+          Teams Issues
+        </button>
+        <button class="quick-btn" onclick="sendMsg('it','How do I set up my new laptop?')">
+          <svg viewBox="0 0 20 20"><path d="M13 7H7v6h6V7z"/><path fill-rule="evenodd" d="M7 2a1 1 0 012 0v1h2V2a1 1 0 112 0v1h2a2 2 0 012 2v2h1a1 1 0 110 2h-1v2h1a1 1 0 110 2h-1v2a2 2 0 01-2 2h-2v1a1 1 0 11-2 0v-1H9v1a1 1 0 11-2 0v-1H5a2 2 0 01-2-2v-2H2a1 1 0 110-2h1V9H2a1 1 0 010-2h1V5a2 2 0 012-2h2V2zM5 5h10v10H5V5z" clip-rule="evenodd"/></svg>
+          New Laptop Setup
+        </button>
       </div>
-      <div class="tech-card">
-        <div class="tech-logo" style="background:rgba(0,120,212,.12);">📋</div>
-        <div><div class="tech-name">Microsoft Forms</div><div class="tech-role">Request Intake</div></div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-logo" style="background:rgba(0,120,212,.12);">📝</div>
-        <div><div class="tech-name">Microsoft Lists</div><div class="tech-role">Ticket Tracking</div></div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-logo" style="background:rgba(0,120,212,.12);">⚡</div>
-        <div><div class="tech-name">Power Automate</div><div class="tech-role">Workflow Automation</div></div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-logo" style="background:rgba(100,55,230,.12);">🔗</div>
-        <div><div class="tech-name">Make.com</div><div class="tech-role">Integration Layer</div></div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-logo" style="background:rgba(0,0,0,.06);">⬜</div>
-        <div><div class="tech-name">Notion</div><div class="tech-role">Knowledge Base</div></div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-logo" style="background:rgba(0,82,204,.12);">🎯</div>
-        <div><div class="tech-name">Jira</div><div class="tech-role">Ticket Management</div></div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-logo" style="background:rgba(252,100,59,.12);">📌</div>
-        <div><div class="tech-name">Asana</div><div class="tech-role">Task Management</div></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ── WHY ──────────────────────────────────────────────────── -->
-<section class="section" id="why">
-  <div class="section-inner">
-    <div class="section-header">
-      <div class="section-eyebrow">Why This Solution</div>
-      <h2 class="section-title">Built for efficiency.<br>Designed to scale.</h2>
-    </div>
-    <div class="why-grid">
-      <div class="why-card">
-        <div class="why-icon"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg></div>
-        <div><div class="why-title">Eliminate Repetitive Enquiries</div><div class="why-desc">Staff find answers instantly without calling or emailing HR or IT — freeing your team for higher-value work.</div></div>
-      </div>
-      <div class="why-card">
-        <div class="why-icon"><svg viewBox="0 0 20 20"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"/></svg></div>
-        <div><div class="why-title">Improve Employee Productivity</div><div class="why-desc">Employees spend less time waiting for answers and more time doing their actual jobs — a measurable impact on output.</div></div>
-      </div>
-      <div class="why-card">
-        <div class="why-icon"><svg viewBox="0 0 20 20"><path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z"/></svg></div>
-        <div><div class="why-title">Centralise Company Knowledge</div><div class="why-desc">One source of truth for all policies, processes, and guides — no more outdated documents scattered across email threads and shared drives.</div></div>
-      </div>
-      <div class="why-card">
-        <div class="why-icon"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clip-rule="evenodd"/></svg></div>
-        <div><div class="why-title">Faster Issue Resolution</div><div class="why-desc">Automated ticket routing means the right person gets notified instantly — reducing average resolution time from hours to minutes.</div></div>
-      </div>
-      <div class="why-card">
-        <div class="why-icon"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 5a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2h-2.22l.123.489.804.804A1 1 0 0113 18H7a1 1 0 01-.707-1.707l.804-.804L7.22 15H5a2 2 0 01-2-2V5zm5.771 7H5V5h10v7H8.771z" clip-rule="evenodd"/></svg></div>
-        <div><div class="why-title">No-Code / Low-Code</div><div class="why-desc">Built entirely with Microsoft 365, Make.com, and Notion — no expensive developers or custom software required to deploy or maintain.</div></div>
-      </div>
-      <div class="why-card">
-        <div class="why-icon"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg></div>
-        <div><div class="why-title">Scalable for AI Integration</div><div class="why-desc">Phase 2 introduces AI chat, Copilot integration, and intelligent routing — building on this foundation without rebuilding from scratch.</div></div>
+      <div class="dt-panel" id="it-dt-panel">
+        <div class="dt-title">Decision Tree</div>
+        <div class="dt-tree" id="it-dt-tree">
+          <div class="dt-node" id="it-dt-1"><svg viewBox="0 0 20 20"><path d="M13 7H7v6h6V7z"/><path fill-rule="evenodd" d="M7 2a1 1 0 012 0v1h2V2a1 1 0 112 0v1h2a2 2 0 012 2v2h1a1 1 0 110 2h-1v2h1a1 1 0 110 2h-1v2a2 2 0 01-2 2h-2v1a1 1 0 11-2 0v-1H9v1a1 1 0 11-2 0v-1H5a2 2 0 01-2-2v-2H2a1 1 0 110-2h1V9H2a1 1 0 010-2h1V5a2 2 0 012-2h2V2zM5 5h10v10H5V5z" clip-rule="evenodd"/></svg><span class="dt-node-text">Identify issue category</span></div>
+          <div class="dt-connector"></div>
+          <div class="dt-node" id="it-dt-2"><svg viewBox="0 0 20 20"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg><span class="dt-node-text">Match to KB article</span></div>
+          <div class="dt-connector"></div>
+          <div class="dt-node" id="it-dt-3"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg><span class="dt-node-text">Send step-by-step guide</span></div>
+          <div class="dt-connector"></div>
+          <div class="dt-node" id="it-dt-4"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg><span class="dt-node-text">Issue resolved? If not →</span></div>
+          <div class="dt-connector"></div>
+          <div class="dt-node" id="it-dt-5"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg><span class="dt-node-text">Create Jira ticket + notify IT</span></div>
+        </div>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- ── ROADMAP ────────────────────────────────────────────────── -->
-<section class="section" id="roadmap" style="background:var(--gray-50);">
-  <div class="section-inner" style="background:var(--gray-50);">
-    <div class="section-header">
-      <div class="section-eyebrow">Product Roadmap</div>
-      <h2 class="section-title">A platform built to grow.</h2>
-      <p class="section-desc">The platform launches as a no-code self-service hub, with AI capabilities layered in as Phase 2 — keeping costs low while building toward intelligent automation.</p>
-    </div>
-    <div class="roadmap-grid">
-      <div class="roadmap-card active">
-        <div class="roadmap-phase">Phase 1 — Now Available</div>
-        <h3 class="roadmap-title">Self-Service Foundation</h3>
-        <ul class="roadmap-items">
-          <li class="roadmap-item">HR Assistant — leave, benefits, policies</li>
-          <li class="roadmap-item">IT Support Centre — M365, VPN, devices</li>
-          <li class="roadmap-item">Notion Knowledge Base integration</li>
-          <li class="roadmap-item">Smart ticketing via Jira / Asana</li>
-          <li class="roadmap-item">Manager dashboard with KPIs</li>
-          <li class="roadmap-item">Power Automate + Make.com workflows</li>
-          <li class="roadmap-item">Microsoft Teams deployment</li>
-        </ul>
+    <div class="chat-main">
+      <div class="chat-head">
+        <div class="chat-bot-icon" style="background:var(--gold-bg)">
+          <svg viewBox="0 0 20 20" style="fill:var(--gold)"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
+        </div>
+        <div style="flex:1">
+          <div class="chat-bot-name">IT Support Assistant</div>
+          <div class="chat-bot-status">Step-by-step troubleshooting · Auto-ticket on failure</div>
+        </div>
+        <button class="btn btn-sm btn-ghost" onclick="nav('ticket',document.querySelector('[onclick*=ticket]'))">
+          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+          Raise Ticket
+        </button>
       </div>
-      <div class="roadmap-card">
-        <div class="roadmap-phase">Phase 2 — Coming Next</div>
-        <h3 class="roadmap-title">AI-Powered Intelligence</h3>
-        <ul class="roadmap-items">
-          <li class="roadmap-item">AI Chat Assistant (Claude / ChatGPT)</li>
-          <li class="roadmap-item">Microsoft Copilot integration</li>
-          <li class="roadmap-item">Intelligent ticket routing by category</li>
-          <li class="roadmap-item">Executive analytics dashboard</li>
-          <li class="roadmap-item">Multi-language support (AR / EN)</li>
-          <li class="roadmap-item">Sentiment analysis on ticket content</li>
-          <li class="roadmap-item">Predictive knowledge gap detection</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ── CTA ──────────────────────────────────────────────────── -->
-<section class="cta-section" id="cta">
-  <div class="cta-glow"></div>
-  <div class="cta-inner">
-    <div class="cta-eyebrow">Ready to deploy</div>
-    <h2 class="cta-title">Reduce tickets.<br>Empower employees.</h2>
-    <p class="cta-desc">The AI Employee Service Desk replaces scattered emails and repeat enquiries with a single, intelligent self-service platform — built with tools you already own.</p>
-    <div class="cta-actions">
-      <button class="btn-cta-primary">Get Started Today</button>
-      <button class="btn-cta-ghost">Browse Knowledge Base</button>
-    </div>
-  </div>
-</section>
-
-<!-- ── FOOTER ────────────────────────────────────────────────── -->
-<footer>
-  <div class="footer-inner">
-    <div class="footer-top">
-      <div class="footer-brand">
-        <div class="footer-logo">
-          <div class="footer-logo-icon">
-            <svg viewBox="0 0 20 20"><path d="M10 2L3 7v10h5v-6h4v6h5V7L10 2z"/></svg>
+      <div class="chat-msgs" id="it-msgs">
+        <div class="msg">
+          <div class="msg-av bot-av"><svg viewBox="0 0 20 20" style="fill:var(--gold)"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg></div>
+          <div>
+            <div class="msg-bubble">Hello Nafidah. I'll walk you through resolving your IT issue step by step, using the knowledge base. If the guide doesn't fix it, I'll create a Jira ticket and notify the team automatically.<br><br>What's the issue?</div>
+            <div class="msg-time" style="color:var(--ink-40);font-size:10px;margin-top:4px">Now</div>
+            <div class="msg-acts">
+              <button class="msg-act" onclick="sendMsg('it','Password reset')">Password</button>
+              <button class="msg-act" onclick="sendMsg('it','VPN not working')">VPN</button>
+              <button class="msg-act" onclick="sendMsg('it','Outlook not syncing')">Outlook</button>
+            </div>
           </div>
-          <span class="footer-logo-text">AI Service Desk</span>
-        </div>
-        <p class="footer-tagline">A scalable no-code / low-code digital workplace solution designed to improve internal operations, employee experience, and service efficiency.</p>
-      </div>
-      <div class="footer-links-grid">
-        <div class="footer-links-col">
-          <h4>Platform</h4>
-          <ul>
-            <li><a href="#">HR Assistant</a></li>
-            <li><a href="#">IT Support Centre</a></li>
-            <li><a href="#">Knowledge Base</a></li>
-            <li><a href="#">Smart Ticketing</a></li>
-            <li><a href="#">Manager Dashboard</a></li>
-          </ul>
-        </div>
-        <div class="footer-links-col">
-          <h4>Technology</h4>
-          <ul>
-            <li><a href="#">Microsoft 365</a></li>
-            <li><a href="#">Power Automate</a></li>
-            <li><a href="#">Make.com</a></li>
-            <li><a href="#">Notion</a></li>
-            <li><a href="#">Jira / Asana</a></li>
-          </ul>
-        </div>
-        <div class="footer-links-col">
-          <h4>Roadmap</h4>
-          <ul>
-            <li><a href="#">Phase 1 — Live</a></li>
-            <li><a href="#">AI Chat Assistant</a></li>
-            <li><a href="#">Copilot Integration</a></li>
-            <li><a href="#">Analytics Dashboard</a></li>
-            <li><a href="#">Multi-Language</a></li>
-          </ul>
         </div>
       </div>
-    </div>
-    <div class="footer-bottom">
-      <div class="footer-copy">© 2025 AI Employee Service Desk. All rights reserved.</div>
-      <div class="footer-credit">
-        <p>System Created by <strong>NAMCODEX</strong><span class="footer-divider"></span>Designed & Developed by <strong>Nafidah Mauna</strong></p>
+      <div class="chat-foot">
+        <div class="chat-input-wrap">
+          <textarea class="chat-input" id="it-input" placeholder="Describe your IT issue…" rows="1"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg('it')}"></textarea>
+          <button class="send-btn" onclick="sendMsg('it')">
+            <svg viewBox="0 0 20 20"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/></svg>
+          </button>
+        </div>
+        <div class="chat-hints">
+          <span class="chat-hint" onclick="sendMsg('it','Reset M365 password')">Reset password</span>
+          <span class="chat-hint" onclick="sendMsg('it','Outlook sync issue')">Outlook sync</span>
+          <span class="chat-hint" onclick="sendMsg('it','VPN keeps disconnecting')">VPN drops</span>
+          <span class="chat-hint" onclick="sendMsg('it','Printer offline')">Printer offline</span>
+          <span class="chat-hint" onclick="sendMsg('it','Teams audio not working')">Teams audio</span>
+        </div>
       </div>
     </div>
   </div>
-</footer>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE: SUBMIT REQUEST
+══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-ticket">
+  <div class="ph"><div class="ph-eye">Support Request</div><h1 class="ph-title">Submit a Request</h1><p class="ph-desc">Submitting this form triggers a Power Automate flow: ticket created in Microsoft Lists, team notified via Teams, auto-response sent to you.</p></div>
+  <div class="ticket-layout">
+    <div class="card">
+      <div class="card-head"><div class="card-title">Request Details</div></div>
+      <div class="card-body">
+        <div class="form-row mb12">
+          <div class="fl">
+            <label>Department <span class="req">*</span></label>
+            <select class="fi" id="f-dept" onchange="updateRouting()">
+              <option value="">Select department</option>
+              <option value="it">IT Support</option>
+              <option value="hr">Human Resources</option>
+              <option value="finance">Finance</option>
+              <option value="facilities">Facilities</option>
+            </select>
+          </div>
+          <div class="fl">
+            <label>Category <span class="req">*</span></label>
+            <select class="fi" id="f-cat">
+              <option value="">Select category</option>
+              <option>Software / Applications</option>
+              <option>Hardware / Devices</option>
+              <option>Network / Connectivity</option>
+              <option>Access &amp; Permissions</option>
+              <option>Leave &amp; Attendance</option>
+              <option>Expense &amp; Payroll</option>
+              <option>Policy Query</option>
+              <option>Onboarding</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="fl">
+          <label>Title <span class="req">*</span></label>
+          <input class="fi" type="text" id="f-title" placeholder="Brief description of your issue"/>
+        </div>
+        <div class="fl">
+          <label>Detailed Description <span class="req">*</span></label>
+          <textarea class="fi" id="f-desc" placeholder="Include: what happened, when it started, what you've already tried, any error messages seen"></textarea>
+        </div>
+        <div class="form-row mb12">
+          <div class="fl">
+            <label>Priority</label>
+            <select class="fi" id="f-priority">
+              <option>Low — 72 hour response</option>
+              <option selected>Medium — 24 hour response</option>
+              <option>High — 4 hour response</option>
+              <option>Critical — 1 hour response</option>
+            </select>
+          </div>
+          <div class="fl">
+            <label>Affected Users</label>
+            <select class="fi">
+              <option selected>Just me</option>
+              <option>My team (2–10)</option>
+              <option>Multiple teams</option>
+              <option>Entire organisation</option>
+            </select>
+          </div>
+        </div>
+        <div class="fl">
+          <label>Attachments</label>
+          <div class="upload-zone">
+            <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+            <div class="upload-title">Drag files here or click to attach</div>
+            <div class="upload-sub">Screenshots, logs, documents — max 10 MB</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:4px">
+          <button class="btn btn-gold w-full" onclick="submitTicket()">
+            <svg viewBox="0 0 20 20"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/></svg>
+            Submit Request
+          </button>
+          <button class="btn btn-ghost" onclick="nav('kb',document.querySelector('[onclick*=kb]'))">Search KB First</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="routing-card">
+        <div class="routing-title">Power Automate Flow</div>
+        <div class="rt-step done"><div class="rt-num">✓</div><div class="rt-txt">Form submitted via Microsoft Forms</div></div>
+        <div class="rt-step done"><div class="rt-num">✓</div><div class="rt-txt">KB checked — no article matched</div></div>
+        <div class="rt-step act" id="rt-3"><div class="rt-num">3</div><div class="rt-txt" id="rt-3-txt">Select department to see routing</div></div>
+        <div class="rt-step"><div class="rt-num">4</div><div class="rt-txt">Auto-response sent to employee</div></div>
+        <div class="rt-step"><div class="rt-num">5</div><div class="rt-txt">Team notified via Teams channel</div></div>
+        <div class="rt-step"><div class="rt-num">6</div><div class="rt-txt">Status updates until resolved</div></div>
+      </div>
+      <div class="sla-box">
+        <div class="sla-title">Response SLA</div>
+        <div class="sla-row"><span class="sla-p"><span class="p-dot" style="background:var(--red)"></span>Critical</span><span class="sla-t">1 hour</span></div>
+        <div class="sla-row"><span class="sla-p"><span class="p-dot" style="background:var(--amber)"></span>High</span><span class="sla-t">4 hours</span></div>
+        <div class="sla-row"><span class="sla-p"><span class="p-dot" style="background:var(--gold)"></span>Medium</span><span class="sla-t">24 hours</span></div>
+        <div class="sla-row"><span class="sla-p"><span class="p-dot" style="background:var(--green)"></span>Low</span><span class="sla-t">72 hours</span></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">Try self-service first</div></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn btn-ghost btn-sm w-full" onclick="nav('ask-hr',document.querySelector('[onclick*=ask-hr]'))">
+            <svg viewBox="0 0 20 20"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>
+            Ask HR Assistant
+          </button>
+          <button class="btn btn-ghost btn-sm w-full" onclick="nav('ask-it',document.querySelector('[onclick*=ask-it]'))">
+            <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
+            Try IT Troubleshooter
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE: POWER AUTOMATE FLOWS
+══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-automate">
+  <div class="ph"><div class="ph-eye">Automation Engine</div><h1 class="ph-title">Power Automate Flows</h1><p class="ph-desc">Every button and form in this platform triggers a real automated workflow. Here is each flow, mapped end to end.</p></div>
+
+  <div class="stack">
+    <!-- Flow 1: Ticket Submission -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Flow 1 — Ticket Submission &amp; Auto-Response</div>
+          <div class="card-sub">Trigger: Microsoft Forms submission → Creates ticket + sends instant confirmation</div>
+        </div>
+        <span class="badge b-done"><span class="badge-dot"></span>Live</span>
+      </div>
+      <div class="card-body">
+        <div class="flow-wrap">
+          <div class="flow-chain">
+            <div class="flow-node"><div class="flow-box fb-trigger">Microsoft Forms submitted</div><div class="flow-node-sub">Employee fills HR/IT form</div></div>
+            <div class="flow-arr"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></div>
+            <div class="flow-node"><div class="flow-box fb-action">Generate Ticket ID</div><div class="flow-node-sub">Power Automate → #TK-XXXX</div></div>
+            <div class="flow-arr"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></div>
+            <div class="flow-node"><div class="flow-box fb-action">Create row in Microsoft Lists</div><div class="flow-node-sub">Status: New · Timestamp logged</div></div>
+            <div class="flow-arr"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></div>
+            <div class="flow-node"><div class="flow-box fb-action">Send auto-response email</div><div class="flow-node-sub">Ticket ID · ETA · Team name</div></div>
+            <div class="flow-arr"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></div>
+            <div class="flow-node"><div class="flow-box fb-end">Notify Teams channel</div><div class="flow-node-sub">Card with ticket details + link</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flow 2: Smart Routing -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Flow 2 — Smart Routing by Category</div>
+          <div class="card-sub">Trigger: New Microsoft Lists item → IF/ELSE routes to correct team and creates Jira/Asana task</div>
+        </div>
+        <span class="badge b-done"><span class="badge-dot"></span>Live</span>
+      </div>
+      <div class="card-body">
+        <div class="flow-wrap">
+          <div class="flow-chain">
+            <div class="flow-node"><div class="flow-box fb-trigger">New ticket in Lists</div><div class="flow-node-sub">Row created by Flow 1</div></div>
+            <div class="flow-arr"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></div>
+            <div class="flow-node"><div class="flow-box fb-check">IF Dept = IT</div><div class="flow-node-sub">Conditional branch</div></div>
+            <div class="flow-arr"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></div>
+            <div class="flow-node"><div class="flow-box fb-yes">YES → Create Jira issue</div><div class="flow-node-sub">IT Support project · auto-assigned</div></div>
+            <div class="flow-arr"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></div>
+            <div class="flow-node"><div class="flow-box fb-no">NO → Create Asana task</div><div class="flow-node-sub">HR project · assigned to HR BP</div></div>
+            <div class="flow-arr"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></div>
+            <div class="flow-node"><div class="flow-box fb-end">Update Lists status → In Progress</div><div class="flow-node-sub">Timestamp + assignee recorded</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flow 3: Urgency Escalation -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Flow 3 — Urgency Escalation</div>
+          <div class="card-sub">Trigger: Priority = High or Critical → Immediate manager + IT/HR lead notification</div>
+        </div>
+        <span class="badge b-done"><span class="badge-dot"></span>Live</span>
+      </div>
+      <div class="card-body">
+        <div class="flow-wrap">
+          <div class="flow-chain">
+            <div class="flow-node"><div class="flow-box fb-trigger">Ticket created</div><div class="flow-node-sub">From Flow 1</div></div>
+            <div class="flow-arr"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></div>
+            <div class="flow-node"><div class="flow-box fb-check">IF Priority = High / Critical</div><div class="flow-node-sub">Condition checked</div></div>
+            <div class="flow-arr"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></div>
+            <div class="flow-node"><div class="flow-box fb-yes">YES → Teams alert to manager</div><div class="flow-node-sub">Adaptive card + approval</div></div>
+            <div class="flow-arr"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></div>
+            <div class="flow-node"><div class="flow-box fb-action">Flag ticket in Lists</div><div class="flow-node-sub">Colour-coded red</div></div>
+            <div class="flow-arr"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></div>
+            <div class="flow-node"><div class="flow-box fb-end">SLA timer starts</div><div class="flow-node-sub">Breach alert if no update in 2h</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flow 4: SLA Breach -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Flow 4 — SLA Breach Alert (Scheduled)</div>
+          <div class="card-sub">Trigger: Recurrence every 2 hours → Checks unresolved tickets past their SLA deadline</div>
+        </div>
+        <span class="badge b-done"><span class="badge-dot"></span>Live</span>
+      </div>
+      <div class="card-body">
+        <div class="flow-wrap">
+          <div class="flow-chain">
+            <div class="flow-node"><div class="flow-box fb-trigger">Scheduled: every 2 hours</div><div class="flow-node-sub">Recurrence trigger</div></div>
+            <div class="flow-arr"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></div>
+            <div class="flow-node"><div class="flow-box fb-action">Get all open tickets from Lists</div><div class="flow-node-sub">Filter: Status ≠ Resolved</div></div>
+            <div class="flow-arr"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></div>
+            <div class="flow-node"><div class="flow-box fb-check">IF past SLA deadline</div><div class="flow-node-sub">Compare timestamp + priority</div></div>
+            <div class="flow-arr"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></div>
+            <div class="flow-node"><div class="flow-box fb-yes">Escalate to team lead</div><div class="flow-node-sub">Teams alert + email</div></div>
+            <div class="flow-arr"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></div>
+            <div class="flow-node"><div class="flow-box fb-end">Update status to Escalated in Lists</div><div class="flow-node-sub">Dashboard reflects instantly</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tools used -->
+    <div class="card">
+      <div class="card-head"><div class="card-title">Full Technology Stack — Connected &amp; Active</div></div>
+      <div class="card-body" style="padding:0">
+        <table class="stack-table">
+          <thead><tr><th>Tool</th><th>Role</th><th>Connected to</th><th>Cost</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="tool-row">
+                  <div class="tool-icon" style="background:var(--blue-bg)"><svg viewBox="0 0 20 20" style="fill:var(--blue)"><path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z"/><path d="M15 7v2a4 4 0 01-4 4H9.828l-1.766 1.767c.28.149.599.233.938.233h2l3 3v-3h2a2 2 0 002-2V9a2 2 0 00-2-2h-1z"/></svg></div>
+                  <span class="txt-bold">Microsoft Teams</span>
+                </div>
+              </td>
+              <td>Employee access point — search, chat, form embed</td>
+              <td>Power Automate, Forms, Lists</td>
+              <td><span class="cost-tag c-exist">Existing</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="tool-row">
+                  <div class="tool-icon" style="background:var(--blue-bg)"><svg viewBox="0 0 20 20" style="fill:var(--blue)"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/></svg></div>
+                  <span class="txt-bold">Microsoft Forms</span>
+                </div>
+              </td>
+              <td>Request intake — HR and IT forms</td>
+              <td>Power Automate trigger</td>
+              <td><span class="cost-tag c-exist">Existing</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="tool-row">
+                  <div class="tool-icon" style="background:var(--blue-bg)"><svg viewBox="0 0 20 20" style="fill:var(--blue)"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/></svg></div>
+                  <span class="txt-bold">Microsoft Lists</span>
+                </div>
+              </td>
+              <td>Live ticket database — ID, status, assignee, SLA</td>
+              <td>Power Automate, Teams dashboard</td>
+              <td><span class="cost-tag c-exist">Existing</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="tool-row">
+                  <div class="tool-icon" style="background:var(--blue-bg)"><svg viewBox="0 0 20 20" style="fill:var(--blue)"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg></div>
+                  <span class="txt-bold">Power Automate</span>
+                </div>
+              </td>
+              <td>All 4 flows — routing, escalation, SLA, notifications</td>
+              <td>Forms, Lists, Teams, Jira, Asana</td>
+              <td><span class="cost-tag c-exist">Existing</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="tool-row">
+                  <div class="tool-icon" style="background:var(--purple-bg)"><svg viewBox="0 0 20 20" style="fill:var(--purple)"><path d="M11 17a1 1 0 001.447.894l4-2A1 1 0 0017 15V9.236a1 1 0 00-1.447-.894l-4 2a1 1 0 00-.553.894V17zM15.211 6.276a1 1 0 000-1.788l-4.764-2.382a1 1 0 00-.894 0L4.789 4.488a1 1 0 000 1.788l4.764 2.382a1 1 0 00.894 0l4.764-2.382zM4.447 8.342A1 1 0 003 9.236V15a1 1 0 00.553.894l4 2A1 1 0 009 17v-5.764a1 1 0 00-.553-.894l-4-2z"/></svg></div>
+                  <span class="txt-bold">Make.com</span>
+                </div>
+              </td>
+              <td>Advanced cross-platform integrations, Notion sync</td>
+              <td>Notion, Jira, Asana, Teams</td>
+              <td><span class="cost-tag c-free">Free</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="tool-row">
+                  <div class="tool-icon" style="background:var(--ink-15)"><svg viewBox="0 0 20 20" style="fill:var(--ink)"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg></div>
+                  <span class="txt-bold">Notion</span>
+                </div>
+              </td>
+              <td>Knowledge base — all articles, SOPs, FAQs</td>
+              <td>Make.com sync, Teams tab embed</td>
+              <td><span class="cost-tag c-free">Free</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="tool-row">
+                  <div class="tool-icon" style="background:var(--blue-bg)"><svg viewBox="0 0 20 20" style="fill:var(--blue)"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg></div>
+                  <span class="txt-bold">Jira Free</span>
+                </div>
+              </td>
+              <td>IT ticket management and tracking</td>
+              <td>Power Automate (via connector)</td>
+              <td><span class="cost-tag c-free">Free</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="tool-row">
+                  <div class="tool-icon" style="background:var(--red-bg)"><svg viewBox="0 0 20 20" style="fill:var(--red)"><path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h6a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/></svg></div>
+                  <span class="txt-bold">Asana Free</span>
+                </div>
+              </td>
+              <td>HR task management and request tracking</td>
+              <td>Power Automate (via connector)</td>
+              <td><span class="cost-tag c-free">Free</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE: ARCHITECTURE BLUEPRINT
+══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-blueprint">
+  <div class="ph"><div class="ph-eye">Solutions Architecture</div><h1 class="ph-title">Architecture Blueprint</h1><p class="ph-desc">A complete implementation guide. Zero budget required for Phase 1. Every component is free or already owned.</p></div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-head"><div class="card-title">Implementation Roadmap</div></div>
+      <div class="card-body">
+        <div class="phase-grid">
+          <div class="phase-card now">
+            <div class="phase-num">Phase 1 · Weeks 1–3</div>
+            <div class="phase-name">Foundation</div>
+            <div class="phase-items">
+              <div class="phase-item">Build Notion knowledge base (20 seed articles)</div>
+              <div class="phase-item">Create HR + IT request forms in Microsoft Forms</div>
+              <div class="phase-item">Set up Microsoft Lists ticket tracker</div>
+              <div class="phase-item">Build all 4 Power Automate flows</div>
+              <div class="phase-item">Deploy tabs in Microsoft Teams</div>
+              <div class="phase-item">Train HR and IT on triage process</div>
+            </div>
+          </div>
+          <div class="phase-card">
+            <div class="phase-num">Phase 2 · Month 2</div>
+            <div class="phase-name">Automation</div>
+            <div class="phase-items">
+              <div class="phase-item">Make.com: KB article matching by keyword</div>
+              <div class="phase-item">Auto-routing by category and urgency</div>
+              <div class="phase-item">Power BI dashboard for ticket metrics</div>
+              <div class="phase-item">Employee satisfaction survey automation</div>
+              <div class="phase-item">Expand KB to 80+ articles</div>
+              <div class="phase-item">Monthly review cadence established</div>
+            </div>
+          </div>
+          <div class="phase-card">
+            <div class="phase-num">Phase 3 · Month 3–4</div>
+            <div class="phase-name">AI Layer</div>
+            <div class="phase-items">
+              <div class="phase-item">Integrate Claude API or ChatGPT (free tier)</div>
+              <div class="phase-item">Semantic search — beyond keyword matching</div>
+              <div class="phase-item">Automated ticket summarisation</div>
+              <div class="phase-item">Suggested KB articles from resolved tickets</div>
+              <div class="phase-item">Multi-department expansion</div>
+              <div class="phase-item">Performance report for leadership</div>
+            </div>
+          </div>
+          <div class="phase-card">
+            <div class="phase-num">Phase 4 · Month 5+</div>
+            <div class="phase-name">Enterprise AI</div>
+            <div class="phase-items">
+              <div class="phase-item">Microsoft Copilot integration in Teams</div>
+              <div class="phase-item">Intelligent ticket routing with AI classification</div>
+              <div class="phase-item">Document summarisation from SharePoint</div>
+              <div class="phase-item">Predictive issue detection from trends</div>
+              <div class="phase-item">Executive analytics dashboard</div>
+              <div class="phase-item">Multi-language support (Arabic / English)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-title">Success Metrics — Target Outcomes</div></div>
+      <div class="card-body">
+        <div class="success-grid">
+          <div class="success-card">
+            <div class="success-icon" style="background:var(--red-bg)"><svg viewBox="0 0 20 20" style="fill:var(--red)"><path fill-rule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clip-rule="evenodd"/></svg></div>
+            <div class="success-target">↓ 70%</div>
+            <div class="success-desc">Reduction in repetitive HR and IT enquiries within 90 days</div>
+          </div>
+          <div class="success-card">
+            <div class="success-icon" style="background:var(--gold-bg)"><svg viewBox="0 0 20 20" style="fill:var(--gold)"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg></div>
+            <div class="success-target">&lt; 4h</div>
+            <div class="success-desc">Average ticket resolution time (down from 24–48h)</div>
+          </div>
+          <div class="success-card">
+            <div class="success-icon" style="background:var(--blue-bg)"><svg viewBox="0 0 20 20" style="fill:var(--blue)"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg></div>
+            <div class="success-target">100+</div>
+            <div class="success-desc">Knowledge base articles live and searchable</div>
+          </div>
+          <div class="success-card">
+            <div class="success-icon" style="background:var(--green-bg)"><svg viewBox="0 0 20 20" style="fill:var(--green)"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/></svg></div>
+            <div class="success-target">&gt; 85%</div>
+            <div class="success-desc">Employee satisfaction score with self-service portal</div>
+          </div>
+          <div class="success-card">
+            <div class="success-icon" style="background:var(--purple-bg)"><svg viewBox="0 0 20 20" style="fill:var(--purple)"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg></div>
+            <div class="success-target">60%</div>
+            <div class="success-desc">Requests resolved via self-service with zero team intervention</div>
+          </div>
+          <div class="success-card">
+            <div class="success-icon" style="background:var(--green-bg)"><svg viewBox="0 0 20 20" style="fill:var(--green)"><path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z"/><path fill-rule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9z" clip-rule="evenodd"/></svg></div>
+            <div class="success-target">£0</div>
+            <div class="success-desc">Phase 1 software cost — built entirely on free and existing tools</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="border-color:var(--gold);background:var(--gold-bg)">
+      <div class="card-body">
+        <div style="display:flex;align-items:flex-start;gap:16px">
+          <div style="width:44px;height:44px;border-radius:11px;background:var(--gold);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg viewBox="0 0 20 20" style="fill:var(--ink);width:22px;height:22px"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
+          </div>
+          <div>
+            <div style="font-size:15px;font-weight:800;margin-bottom:5px;letter-spacing:-.3px">Deployable in under 3 weeks. Zero budget required.</div>
+            <p class="txt-sm txt-muted mb12">This entire Phase 1 system runs on Microsoft 365 tools your organisation already owns, plus Notion, Make.com, Jira and Asana on free plans. The proof of concept delivers immediate measurable value while building the foundation for enterprise AI integration.</p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <span class="tag t-green">No custom code</span>
+              <span class="tag t-green">Works in M365</span>
+              <span class="tag t-green">Free to build</span>
+              <span class="tag t-green">AI-ready architecture</span>
+              <span class="tag t-gold">Designed by NAMCODEX</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding:14px 18px;border:1px solid var(--border);border-radius:var(--r);text-align:center;background:var(--surface-2)">
+      <p class="txt-xs txt-muted">System Created by <strong>NAMCODEX</strong> · Designed &amp; Developed by <strong>Nafidah Mauna</strong> · AI Solutions Architect · Abu Dhabi, UAE</p>
+    </div>
+  </div>
+</div>
+
+  </div><!-- /content -->
+</main>
+</div><!-- /shell -->
 
 <script>
-  // Theme toggle
-  function toggleTheme() {
-    const html = document.documentElement;
-    const current = html.getAttribute('data-theme');
-    const next = current === 'dark' ? 'light' : 'dark';
-    html.setAttribute('data-theme', next);
-    const icon = document.getElementById('theme-icon');
-    if (next === 'dark') {
-      icon.innerHTML = '<path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"/>';
-    } else {
-      icon.innerHTML = '<path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>';
+// ══ NAV ══════════════════════════════════════════
+const TITLES={'dashboard':'Dashboard','kb':'Knowledge Base','ask-hr':'Ask HR',
+  'ask-it':'Ask IT','ticket':'Submit Request','automate':'Power Automate Flows','blueprint':'Architecture Blueprint'};
+
+function nav(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(n=>n.classList.remove('active'));
+  const p=document.getElementById('page-'+id);
+  if(p)p.classList.add('active');
+  if(btn)btn.classList.add('active');
+  document.getElementById('tb-title').textContent=TITLES[id]||id;
+  closeSidebar();window.scrollTo(0,0);
+}
+
+// ══ SIDEBAR ══════════════════════════════════════
+function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('sb-overlay').classList.add('open')}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sb-overlay').classList.remove('open')}
+
+// ══ THEME ════════════════════════════════════════
+function toggleTheme(){
+  const h=document.documentElement;
+  const n=h.getAttribute('data-theme')==='dark'?'light':'dark';
+  h.setAttribute('data-theme',n);
+  const ic=document.getElementById('theme-ic');
+  ic.innerHTML=n==='dark'
+    ?'<path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"/>'
+    :'<path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>';
+}
+
+// ══ TOAST ════════════════════════════════════════
+function toast(title,msg){
+  document.getElementById('toast').querySelector('.toast-title').textContent=title;
+  document.getElementById('toast').querySelector('.toast-msg').textContent=msg;
+  document.getElementById('toast').classList.add('show');
+  setTimeout(()=>document.getElementById('toast').classList.remove('show'),4000);
+}
+
+// ══ KNOWLEDGE BASE ════════════════════════════════
+function kbSearch(){
+  const q=document.getElementById('kb-input').value.trim();
+  if(!q)return;
+  toast('Knowledge Base','Searching Notion for "'+q+'"…');
+}
+function openKbCat(name){toast('Opening category','Loading '+name+' from Notion knowledge base…')}
+function openKbArticle(name){toast('Article opened',name+' — fetched from Notion')}
+
+// ══ TICKET ROUTING ═══════════════════════════════
+function updateRouting(){
+  const d=document.getElementById('f-dept').value;
+  const el=document.getElementById('rt-3-txt');
+  const step=document.getElementById('rt-3');
+  const m={it:'Ticket created in Jira → assigned to IT Support team',
+    hr:'Task created in Asana → assigned to HR Business Partner',
+    finance:'Item added to Microsoft Lists Finance queue',
+    facilities:'Task created in Asana → assigned to Facilities Manager'};
+  if(m[d]){el.textContent=m[d];step.classList.add('act')}
+  else{el.textContent='Select department to see routing';step.classList.remove('act')}
+}
+
+// ══ MODAL ════════════════════════════════════════
+function showModal(tid,team,eta,tool){
+  document.getElementById('modal-tid').textContent=tid;
+  document.getElementById('modal-team').textContent=team;
+  document.getElementById('modal-eta').textContent=eta;
+  document.getElementById('modal-tool').textContent=tool;
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(){
+  document.getElementById('modal').classList.remove('show');
+  nav('dashboard',document.querySelector('[onclick*=dashboard]'));
+}
+
+// ══ TICKET SUBMIT ════════════════════════════════
+function submitTicket(){
+  const dept=document.getElementById('f-dept').value;
+  const title=document.getElementById('f-title').value.trim();
+  if(!dept){alert('Please select a department.');return}
+  if(!title){alert('Please enter a request title.');return}
+  const n=String(1000+Math.floor(Math.random()*900));
+  const tid='#TK-'+n;
+  const cfg={
+    it:{team:'IT Support Team',eta:'Within 4 hours',tool:'Microsoft Lists + Jira'},
+    hr:{team:'HR Business Partner',eta:'Within 24 hours',tool:'Microsoft Lists + Asana'},
+    finance:{team:'Finance Team',eta:'Within 48 hours',tool:'Microsoft Lists'},
+    facilities:{team:'Facilities Manager',eta:'Within 48 hours',tool:'Microsoft Lists + Asana'},
+  };
+  const c=cfg[dept]||{team:'Support Team',eta:'Within 24 hours',tool:'Microsoft Lists'};
+  document.getElementById('f-dept').value='';
+  document.getElementById('f-cat').value='';
+  document.getElementById('f-title').value='';
+  document.getElementById('f-desc').value='';
+  showModal(tid,c.team,c.eta,c.tool);
+}
+
+// ══ KNOWLEDGE BASE CONTENT ════════════════════════
+const HR_KB={
+  'annual':
+    `<strong>Annual Leave Policy</strong><br><br>You are entitled to <strong>30 calendar days</strong> annual leave per year (UAE Labour Law).<br><br><strong>To apply:</strong><br>1. HR portal → Leave Management → New Request<br>2. Select dates and submit for manager approval<br>3. Confirmation within 1 working day<br><br><strong>Key rules:</strong><br>• 2 weeks notice for leave over 5 days<br>• Max 15 days can be carried forward<br>• Encashment available upon resignation`,
+  'expense':
+    `<strong>Expense Claim Process</strong><br><br><strong>Monthly limits:</strong> AED 500 general / AED 2,000 travel<br><br><strong>Steps:</strong><br>1. Collect all original receipts<br>2. Microsoft Forms → Expense Claim Form<br>3. Upload receipts and complete fields<br>4. Submit by the <strong>25th of each month</strong><br>5. Payment within 5 working days after approval<br><br>Amounts over AED 2,000 require prior manager approval.`,
+  'visa':
+    `<strong>Visa Renewal Process</strong><br><br><strong>Start 2 months before expiry.</strong><br><br><strong>Documents required:</strong><br>• Passport (valid 6+ months)<br>• Current visa copy<br>• Emirates ID copy<br>• 2 passport photos (white background)<br>• Medical certificate (first renewal)<br><br><strong>Process:</strong><br>1. Email HR at visa@company.com with documents<br>2. HR initiates within 3 working days<br>3. Medical appointment sent to you<br>4. New visa stamped within 3–4 weeks<br><br>⚠️ Do not travel internationally during processing.`,
+  'benefit':
+    `<strong>Employee Benefits Package</strong><br><br><strong>Medical Insurance:</strong> Daman Gold — employee + spouse + 2 children<br><br><strong>Additional benefits:</strong><br>• Annual flight ticket (home country)<br>• Mobile allowance: AED 150/month<br>• Housing: AED 4,000/month (Grade B+)<br>• Education allowance: AED 12,000/year (Grade C+)<br>• Annual bonus: up to 15% of base salary<br>• End of Service Gratuity (UAE law)`,
+  'sick':
+    `<strong>Sick Leave Policy</strong><br><br><strong>Entitlement per year:</strong><br>• First 15 days: Full pay<br>• Next 30 days: Half pay<br>• Beyond 45 days: Unpaid (subject to review)<br><br><strong>Process:</strong><br>1. Inform manager on Day 1 via WhatsApp<br>2. 1–2 days: self-certification form<br>3. 3+ days: doctor's certificate required<br>4. Submit certificate within 24h of return`,
+  'remote':
+    `<strong>Remote Work Policy</strong><br><br>Available for eligible roles with manager approval.<br><br><strong>Standard:</strong> Up to 2 days/week<br><br><strong>Requirements:</strong><br>• Manager approval before arrangement starts<br>• Available during core hours (9am–6pm)<br>• VPN active for all company system access<br><br><strong>To request:</strong> Complete Remote Work Agreement form in Microsoft Forms.`,
+  'probation':
+    `<strong>Probation Period</strong><br><br>Standard: <strong>6 months</strong> from start date<br><br><strong>During probation:</strong><br>• Either party can terminate with 1 month notice<br>• Annual leave accrues but cannot be taken<br>• All benefits apply from Day 1<br>• Performance reviews at 3 and 6 months<br><br>Written confirmation letter issued upon successful completion.`,
+};
+
+const IT_KB={
+  'password':
+    `<strong>Microsoft 365 Password Reset</strong><br><br><strong>Self-service (fastest):</strong><br>1. Go to <strong>aka.ms/sspr</strong><br>2. Enter your company email<br>3. Verify via mobile or authenticator app<br>4. Set your new password<br><br><strong>Requirements:</strong> Min 12 characters, uppercase, lowercase, number, symbol. Cannot reuse last 5 passwords.<br><br>Still locked out? Call IT: +971 2 XXX XXXX`,
+  'outlook':
+    `<strong>Outlook Not Syncing — Fix Steps</strong><br><br>1. Check internet — can you open a website?<br>2. Restart Outlook completely (File → Exit)<br>3. File → Office Account → Update Now<br>4. File → Account Settings → select account → Repair<br>5. Send/Receive tab — confirm "Work Offline" is OFF<br>6. Nuclear: Win+R → type <code>outlook /cleanprofile</code><br><br>Still not fixed? Raise an IT ticket and we'll remote in.`,
+  'vpn':
+    `<strong>VPN Connection Guide</strong><br><br><strong>Software:</strong> GlobalProtect (IT installs on request)<br><br><strong>Steps:</strong><br>1. Open GlobalProtect from system tray<br>2. Portal: <strong>vpn.company.com</strong><br>3. Log in with M365 credentials<br>4. Click Connect<br>5. Approve MFA prompt on your phone<br><br><strong>Troubleshooting:</strong><br>• Keeps disconnecting → some UAE ISPs block VPN, try mobile hotspot<br>• Can't authenticate → resync MFA app`,
+  'printer':
+    `<strong>Printer Troubleshooting</strong><br><br><strong>Printer shows offline:</strong><br>1. Right-click printer → See what's printing<br>2. Printer menu → uncheck "Use Printer Offline"<br>3. Restart the printer<br>4. Win+R → services.msc → Print Spooler → Restart<br><br><strong>Can't find printer:</strong><br>1. Settings → Printers &amp; Scanners → Add<br>2. Enter printer IP (label under the device)<br><br><strong>Paper jam:</strong> Open all doors, remove all paper fragments, restart.`,
+  'teams':
+    `<strong>Microsoft Teams Troubleshooting</strong><br><br><strong>Audio/video not working:</strong><br>1. Teams → Settings → Devices<br>2. Select correct mic and speaker<br>3. Make a test call<br><br><strong>Can't join meetings:</strong><br>1. Test internet (open YouTube)<br>2. Clear cache: %appdata%\\Microsoft\\Teams → delete Cache folder<br>3. Reopen Teams<br><br><strong>Teams slow/crashing:</strong><br>Settings → General → disable GPU acceleration`,
+  'laptop':
+    `<strong>New Laptop Setup Checklist</strong><br><br>1. Connect to <strong>CorpNet</strong> Wi-Fi → M365 credentials<br>2. Sign into M365 → open any Office app<br>3. Install GlobalProtect VPN (IT sends installer)<br>4. Set up Outlook — auto-configures with company email<br>5. Install Teams from teams.microsoft.com<br>6. Register for MFA: <strong>aka.ms/mfasetup</strong><br>7. BitLocker enabled remotely by IT on Day 1<br><br>Questions? Call IT: +971 2 XXX XXXX`,
+  'wifi':
+    `<strong>Wi-Fi Connection Guide</strong><br><br><strong>Office networks:</strong><br>• <strong>CorpNet</strong> — main corporate (M365 login)<br>• <strong>CorpGuest</strong> — visitors and personal devices only<br>• <strong>CorpSecure</strong> — finance and executive floor<br><br><strong>Can't connect:</strong><br>1. Forget network → reconnect from scratch<br>2. Use full company email as username<br>3. Accept certificate prompt when shown<br><br>Poor signal? Contact IT with floor and room number.`,
+};
+
+// ══ DECISION TREE ANIMATOR ════════════════════════
+function animateDT(prefix,foundInKB){
+  const nodes=document.querySelectorAll('[id^='+prefix+'-dt-]');
+  nodes.forEach(n=>n.classList.remove('active','resolved'));
+  let i=0;
+  const seq=[1,2,3,foundInKB?3:4,foundInKB?3:5];
+  const interval=setInterval(()=>{
+    const id=prefix+'-dt-'+seq[i];
+    const el=document.getElementById(id);
+    if(el){
+      if(foundInKB&&seq[i]===3)el.classList.add('resolved');
+      else el.classList.add('active');
     }
-  }
+    i++;if(i>=seq.length)clearInterval(interval);
+  },600);
+}
 
-  // Smooth scroll
-  function scrollTo(id) {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
+// ══ CHAT ENGINE ══════════════════════════════════
+function matchHR(q){
+  q=q.toLowerCase();
+  if(q.match(/annual|leave|holiday|vacation/))return HR_KB['annual'];
+  if(q.match(/expense|claim|receipt|reimburse/))return HR_KB['expense'];
+  if(q.match(/visa|renewal|passport|document/))return HR_KB['visa'];
+  if(q.match(/benefit|insurance|medical|health/))return HR_KB['benefit'];
+  if(q.match(/sick|unwell|ill|doctor|medical leave/))return HR_KB['sick'];
+  if(q.match(/remote|home|wfh|work from/))return HR_KB['remote'];
+  if(q.match(/probation/))return HR_KB['probation'];
+  return null;
+}
+function matchIT(q){
+  q=q.toLowerCase();
+  if(q.match(/password|reset|locked|login|sign in/))return IT_KB['password'];
+  if(q.match(/outlook|email|sync|mail/))return IT_KB['outlook'];
+  if(q.match(/vpn|globalprotect|remote access/))return IT_KB['vpn'];
+  if(q.match(/print|printer|offline/))return IT_KB['printer'];
+  if(q.match(/teams|meeting|call|audio|video/))return IT_KB['teams'];
+  if(q.match(/laptop|device|setup|new machine/))return IT_KB['laptop'];
+  if(q.match(/wifi|wi-fi|wireless|network|internet|connect/))return IT_KB['wifi'];
+  return null;
+}
 
-  // Chip interaction
-  document.querySelectorAll('.chip').forEach(chip => {
-    chip.addEventListener('click', function() {
-      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-      this.classList.add('active');
-    });
-  });
-
-  // Scroll-triggered nav background
-  window.addEventListener('scroll', () => {
-    const nav = document.querySelector('nav');
-    if (window.scrollY > 20) {
-      nav.style.boxShadow = '0 2px 20px rgba(0,0,0,.08)';
-    } else {
-      nav.style.boxShadow = 'none';
+function sendMsg(type,preset){
+  const inputId=type+'-input';
+  const msgsId=type+'-msgs';
+  const inp=document.getElementById(inputId);
+  const msg=preset||(inp?inp.value.trim():'');
+  if(!msg)return;
+  if(inp)inp.value='';
+  appendMsg(msgsId,msg,'user');
+  addTyping(msgsId);
+  animateDT(type,true);
+  const match=type==='hr'?matchHR(msg):matchIT(msg);
+  setTimeout(()=>{
+    removeTyping(msgsId);
+    if(match){
+      animateDT(type,true);
+      appendMsg(msgsId,match,'bot',true,false);
+    }else{
+      animateDT(type,false);
+      appendMsg(msgsId,
+        `I searched the knowledge base but couldn't find a specific article for that query.<br><br><strong>Next steps:</strong><br>1. I can raise a ticket automatically — your team will be notified via Teams<br>2. Browse the Knowledge Base for related articles<br>3. Call directly: <strong>${type==='hr'?'HR':'IT'}: +971 2 XXX XXXX</strong><br><br>Would you like me to create a ticket?`,
+        'bot',true,true);
     }
-  });
+  },1100);
+}
+
+function appendMsg(cid,html,role,withActs,withTicket){
+  const c=document.getElementById(cid);
+  const isHR=cid.includes('hr');
+  const d=document.createElement('div');
+  d.className='msg'+(role==='user'?' msg-user':'');
+  const now=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  const botIcon=isHR
+    ?'<svg viewBox="0 0 20 20" style="fill:var(--gold)"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>'
+    :'<svg viewBox="0 0 20 20" style="fill:var(--gold)"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>';
+  if(role==='bot'){
+    d.innerHTML=`
+      <div class="msg-av bot-av">${botIcon}</div>
+      <div>
+        <div class="msg-bubble">${html}</div>
+        <div class="msg-time">${now}</div>
+        ${withActs?`<div class="msg-acts">
+          <button class="msg-act">Helpful</button>
+          <button class="msg-act">Not helpful</button>
+          ${withTicket?`<button class="msg-act" onclick="nav('ticket',document.querySelector('[onclick*=ticket]'))">Create Ticket</button>`:''}
+        </div>`:''}
+      </div>`;
+  }else{
+    d.innerHTML=`
+      <div><div class="msg-bubble">${html}</div><div class="msg-time" style="text-align:right">${now}</div></div>
+      <div class="msg-av usr-av">NM</div>`;
+  }
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+
+function addTyping(cid){
+  const c=document.getElementById(cid);
+  const d=document.createElement('div');
+  d.className='msg';d.id='typing-'+cid;
+  const isHR=cid.includes('hr');
+  const icon=isHR
+    ?'<svg viewBox="0 0 20 20" style="fill:var(--gold)"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>'
+    :'<svg viewBox="0 0 20 20" style="fill:var(--gold)"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>';
+  d.innerHTML=`<div class="msg-av bot-av">${icon}</div>
+    <div><div class="typing-ind"><div class="typing-d"></div><div class="typing-d"></div><div class="typing-d"></div></div></div>`;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function removeTyping(cid){const d=document.getElementById('typing-'+cid);if(d)d.remove()}
+
+// ══ BAR ANIMATION ════════════════════════════════
+const obs=new IntersectionObserver(es=>{
+  es.forEach(e=>{if(e.isIntersecting){const w=e.target.dataset.w||'0%';e.target.style.width=w}});
+},{threshold:.3});
+document.querySelectorAll('.bar-fill').forEach(b=>{
+  b.dataset.w=b.style.width;b.style.width='0%';obs.observe(b);
+});
 </script>
 </body>
 </html>
